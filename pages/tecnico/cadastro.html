@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Técnico — Cadastro</title>
+  <link rel="stylesheet" href="../../css/global.css" />
+  <script src="../../js/layout.js"></script>
+  <script src="../../js/app.js"></script>
+</head>
+<body>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const data = await loadJSON('../../data/dados.json');
+
+      const tecnicoId = 1; // demo
+      const tecnico = (data.tecnicos || []).find(t => t.id === tecnicoId);
+
+      const pacientes = (data.pacientes || []).filter(p => {
+        // paciente pode estar sem supervisor no demo
+        return p.supervisor === (data.supervisores || []).find(s => s.id === (p.supervisor || 1))?.id || true;
+      });
+
+      const pacientesTriagem = (data.pacientes || []).filter(p => p.id && (p.supervisor === 1 || p.supervisor === null || p.supervisor === undefined || p.supervisor === (data.supervisores||[])[0]?.id));
+
+      const estudantes = data.estudantes || [];
+      const pacientesMap = new Map((data.pacientes || []).map(p => [p.id, p]));
+
+      function riskBadge(risco) {
+        const s = (risco || '').toLowerCase();
+        if (s === 'baixo') return '<span class="badge badge-success">Baixo</span>';
+        if (s === 'médio' || s === 'medio') return '<span class="badge badge-warning">Médio</span>';
+        if (s === 'alto') return '<span class="badge badge-danger">Alto</span>';
+        return '<span class="badge badge-muted">' + (risco || '-') + '</span>';
+      }
+
+      function formatDateDMY(iso) {
+        return iso ? (iso.slice(8, 10) + '/' + iso.slice(5, 7)) : '—';
+      }
+
+      const triagens = (data.triagens || []).filter(t => t.tecnicoId === tecnicoId);
+      const triagensPorPaciente = new Map(triagens.map(t => [t.pacienteId, t]));
+
+      const contentHtml = `
+        <div class="page-header">
+          <div class="page-header-left">
+            <h1>Cadastro e triagem</h1>
+            <p>Registre dados iniciais do paciente e acompanhe o status de triagem (demo).</p>
+          </div>
+          <div class="page-header-right">
+            <div class="badge badge-primary">${(tecnico && tecnico.nome) ? tecnico.nome : 'Técnico Demo'}</div>
+          </div>
+        </div>
+
+        <div class="content-grid"> 
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Formulário de cadastro (visual)</div>
+                  <div class="card-subtitle">Sem persistência — exemplo para manter UX consistente.</div>
+                </div>
+                <span class="badge badge-muted">Somente frontend</span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Nome do paciente</label>
+                  <input class="form-input" placeholder="Ex.: Maria da Silva" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Data de nascimento</label>
+                  <input class="form-input" placeholder="YYYY-MM-DD" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Telefone</label>
+                  <input class="form-input" placeholder="(11) 99999-9999" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Email</label>
+                  <input class="form-input" placeholder="email@exemplo.com" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Queixa principal</label>
+                <textarea class="form-textarea" placeholder="Descreva a queixa do paciente..." ></textarea>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Risco inicial</label>
+                  <select class="form-select">
+                    <option value="baixo" selected>Baixo</option>
+                    <option value="médio">Médio</option>
+                    <option value="alto">Alto</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Prioridade</label>
+                  <select class="form-select">
+                    <option value="normal" selected>Normal</option>
+                    <option value="alta">Alta</option>
+                    <option value="urgente">Urgente</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+                <button class="btn btn-primary" type="button" onclick="alert('Cadastro salvo (demo).')">Salvar cadastro</button>
+                <button class="btn btn-secondary" type="button" onclick="alert('Triagem registrada (demo).')">Registrar triagem</button>
+              </div>
+
+            </div>
+
+            <div class="section-divider"></div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Análise rápida</div>
+                  <div class="card-subtitle">Sugestão baseada em risco/prioridade (demo).</div>
+                </div>
+                <span class="badge badge-warning">Regra simples</span>
+              </div>
+
+              <div class="stat-grid" style="grid-template-columns:1fr 1fr;">
+                <div class="stat-card">
+                  <div class="stat-icon bg-warning-soft">${iconInline('filter', 18)}</div>
+                  <div class="stat-value">${triagens.filter(t => (t.risco||'').toLowerCase()==='alto').length}</div>
+                  <div class="stat-label">Casos de alto risco</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-icon bg-info-soft">${iconInline('send', 18)}</div>
+                  <div class="stat-value">${triagens.filter(t => !!t.encaminhado).length}</div>
+                  <div class="stat-label">Encaminhamentos</div>
+                </div>
+              </div>
+
+              <div class="section-divider"></div>
+              <div class="text-sm text-muted">Dica: use “Risco inicial” e “Prioridade” para decidir encaminhamento e acompanhar pendências.</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Pacientes (demo)</div>
+                  <div class="card-subtitle">Selecione um paciente para ver última triagem.</div>
+                </div>
+                <span class="badge badge-primary">${(data.pacientes||[]).length} itens</span>
+              </div>
+
+              <div class="list" id="cadastroPacienteList"></div>
+
+            </div>
+
+            <div style="height:16px;"></div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Última triagem</div>
+                  <div class="card-subtitle">Atualizado no clique (demo).</div>
+                </div>
+              </div>
+
+              <div id="cadastroTriagemBox">
+                <div class="empty-state" style="padding:24px 0;">
+                  <h3>Selecione um paciente</h3>
+                  <p>A lista à esquerda mostra os dados carregados do demo.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:24px;">
+          <a href="../../index.html" class="btn btn-ghost">Voltar para página inicial</a>
+        </div>
+      `;
+
+      // Render lista
+      const listRoot = document.createElement('div');
+      const triagensList = (data.pacientes || []).slice().map(p => {
+        const t = triagensPorPaciente.get(p.id);
+        return {
+          pac: p,
+          tri: t,
+        };
+      });
+
+      const listHtml = triagensList.map(({ pac, tri }) => {
+        const initials = pac.nome ? pac.nome.split(' ').map(x => x[0]).slice(0, 2).join('') : 'PT';
+        const badge = tri
+          ? (tri.encaminhado
+              ? '<span class="badge badge-info">Encaminhado</span>'
+              : '<span class="badge badge-warning">Pendente</span>')
+          : '<span class="badge badge-muted">Sem triagem</span>';
+        const risco = tri ? riskBadge(tri.risco) : '<span class="badge badge-muted">—</span>';
+        const dt = tri ? formatDateDMY(tri.data) : '—';
+        return [
+          '<div class="list-item" role="button" tabindex="0" data-paciente="'+pac.id+'">',
+            '<div class="avatar avatar-md" style="background:var(--clr-primary-mid);">'+initials+'</div>',
+            '<div class="list-item-info">',
+              '<div class="list-item-title">'+pac.nome+'</div>',
+              '<div class="list-item-sub">'+(pac.queixa || '-').slice(0,60)+'</div>',
+            '</div>',
+            '<div class="list-item-meta">',
+              badge,
+              '<div class="text-sm text-muted" style="margin-top:6px;">'+dt+'</div>',
+            '</div>',
+          '</div>'
+        ].join('');
+      }).join('');
+
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(contentHtml, 'text/html');
+      const placeholderList = doc.getElementById('cadastroPacienteList');
+      if (placeholderList) placeholderList.innerHTML = listHtml;
+
+      const contentHtmlFinal = doc.body.innerHTML;
+
+      // mount via buildLayout
+      buildLayout({
+        role: 'tecnico',
+        userName: (tecnico && tecnico.nome) ? tecnico.nome : 'Técnico Demo',
+        pageTitle: 'Técnico — Cadastro',
+        backPath: '../../index.html',
+        navItems: [
+          { icon: 'chart', label: 'Dashboard', href: 'index.html' },
+          { icon: 'user_plus', label: 'Cadastro', href: 'cadastro.html', active: true },
+          { icon: 'activity', label: 'Triagem', href: 'triagem.html' },
+          { icon: 'send', label: 'Encaminhamento', href: 'encaminhamento.html' },
+          { icon: 'settings', label: 'Ajustes', href: 'ajustes.html' },
+        ],
+        contentHtml: contentHtmlFinal
+      });
+
+      // Event: click patient
+      const listItems = document.querySelectorAll('.list-item[data-paciente]');
+      const box = document.getElementById('cadastroTriagemBox');
+
+      const renderBox = (pacId) => {
+        const pac = pacientesMap.get(pacId);
+        const t = triagensPorPaciente.get(pacId);
+        if (!pac) return;
+
+        const badge = t
+          ? (t.encaminhado
+              ? '<span class="badge badge-info">Encaminhado</span>'
+              : '<span class="badge badge-warning">Pendente</span>')
+          : '<span class="badge badge-muted">Sem triagem</span>';
+
+        const dt = t ? formatDateDMY(t.data) : '—';
+        const obs = t ? (t.observacoes || '-') : '-';
+        const risco = t ? riskBadge(t.risco) : '<span class="badge badge-muted">—</span>';
+
+        if (box) {
+          box.innerHTML = `
+            <div class="card" style="box-shadow:none; border:none; padding:0; background:transparent;">
+              <div class="list-item" style="padding-left:0;">
+                <div class="avatar avatar-md" style="background:var(--clr-primary-mid);">${(pac.nome||'PT').split(' ').map(x=>x[0]).slice(0,2).join('')}</div>
+                <div class="list-item-info">
+                  <div class="list-item-title">${pac.nome}</div>
+                  <div class="list-item-sub">Queixa: ${pac.queixa || '-'}</div>
+                </div>
+                <div class="list-item-meta">
+                  ${badge}
+                </div>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <div class="grid-2">
+                <div class="text-sm text-muted">Data triagem</div>
+                <div class="text-sm" style="font-weight:700;">${dt}</div>
+
+                <div class="text-sm text-muted">Risco</div>
+                <div class="text-sm" style="font-weight:700;">${risco}</div>
+
+                <div class="text-sm text-muted">Prioridade</div>
+                <div class="text-sm" style="font-weight:700;">${t ? (t.prioridade || '-') : '—'}</div>
+              </div>
+
+              <div style="margin-top:14px;">
+                <div class="text-sm text-muted" style="margin-bottom:6px;">Observações</div>
+                <div style="font-size:13.5px; color:var(--clr-text-sub);">${obs}</div>
+              </div>
+            </div>
+          `;
+        }
+      };
+
+      listItems.forEach(item => {
+        item.addEventListener('click', () => {
+          const id = parseInt(item.getAttribute('data-paciente'), 10);
+          renderBox(id);
+        });
+        item.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            const id = parseInt(item.getAttribute('data-paciente'), 10);
+            renderBox(id);
+          }
+        });
+      });
+
+      // Minimal icon fallback
+      function iconInline(name, size=16) {
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
+      }
+    });
+  </script>
+</body>
+</html>
+

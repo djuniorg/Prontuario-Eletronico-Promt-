@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Técnico — Ajustes</title>
+  <link rel="stylesheet" href="../../css/global.css" />
+  <script src="../../js/layout.js"></script>
+  <script src="../../js/app.js"></script>
+</head>
+<body>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const data = await loadJSON('../../data/dados.json');
+
+      const tecnicoId = 1; // demo
+      const tecnico = (data.tecnicos || []).find(t => t.id === tecnicoId);
+
+      const triagens = (data.triagens || []).filter(t => t.tecnicoId === tecnicoId);
+      const pacientesMap = new Map((data.pacientes || []).map(p => [p.id, p]));
+
+      // Como não há "ajustes" explícitos no JSON, vamos usar triagens como base para demo.
+      const registros = triagens.map(t => ({
+        id: t.id,
+        pacienteId: t.pacienteId,
+        data: t.data,
+        risco: t.risco,
+        prioridade: t.prioridade,
+        encaminhado: !!t.encaminhado,
+        observacoes: t.observacoes || '',
+      }));
+
+      function riskBadge(risco) {
+        const s = (risco || '').toLowerCase();
+        if (s === 'baixo') return '<span class="badge badge-success">Baixo</span>';
+        if (s === 'médio' || s === 'medio') return '<span class="badge badge-warning">Médio</span>';
+        if (s === 'alto') return '<span class="badge badge-danger">Alto</span>';
+        return '<span class="badge badge-muted">' + (risco || '-') + '</span>';
+      }
+
+      function formatDateDMY(iso) {
+        return iso ? (iso.slice(8, 10) + '/' + iso.slice(5, 7)) : '—';
+      }
+
+      function iconFallback(name, size = 16) {
+        const fallback = (d) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+        if (name === 'search') return fallback('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>');
+        if (name === 'filter') return fallback('<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>');
+        if (name === 'send') return fallback('<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>');
+        return fallback('<circle cx="12" cy="12" r="10"/>');
+      }
+
+      function icon(name, size = 16) {
+        // layout.js define icon() no escopo global do arquivo dele.
+        // Para evitar problemas de escopo, usamos fallback sempre.
+        return iconFallback(name, size);
+      }
+
+      function renderTable(q) {
+        const qt = (q || '').trim().toLowerCase();
+        const rows = registros
+          .filter(r => {
+            if (!qt) return true;
+            const pac = pacientesMap.get(r.pacienteId);
+            const txt = [
+              pac ? pac.nome : '',
+              r.observacoes || '',
+              r.risco || '',
+              r.prioridade || '',
+              r.encaminhado ? 'encaminhado' : 'pendente',
+            ].join(' ').toLowerCase();
+            return txt.includes(qt);
+          })
+          .map(r => {
+            const pac = pacientesMap.get(r.pacienteId);
+            const statusBadge = r.encaminhado
+              ? '<span class="badge badge-info">Encaminhado</span>'
+              : '<span class="badge badge-warning">Pendente</span>';
+
+            const initials = (pac && pac.nome)
+              ? pac.nome.split(' ').map(x => x[0]).slice(0, 2).join('')
+              : 'PT';
+
+            return [
+              '<tr data-search="',
+                [pac ? pac.nome : '', r.observacoes || '', r.risco || '', r.prioridade || ''].join(' ').toLowerCase(),
+              '">',
+                '<td>' + formatDateDMY(r.data) + '</td>',
+                '<td>',
+                  '<div style="display:flex; align-items:center; gap:12px;">',
+                    '<div class="avatar avatar-md" style="background:var(--clr-primary-mid);">' + initials + '</div>',
+                    '<div>',
+                      '<div style="font-size:13.5px; font-weight:700;">' + (pac ? pac.nome : '-') + '</div>',
+                      '<div style="font-size:12px; color:var(--clr-text-sub); margin-top:2px;">' + (pac ? pac.queixa : '-') + '</div>',
+                    '</div>',
+                  '</div>',
+                '</td>',
+                '<td>' + riskBadge(r.risco) + '</td>',
+                '<td>' + '<span class="badge badge-muted">' + (r.prioridade || '-') + '</span>' + '</td>',
+                '<td>' + statusBadge + '</td>',
+              '</tr>'
+            ].join('');
+          })
+          .join('');
+
+        return rows || '<tr><td colspan="5">Nenhum ajuste encontrado (demo).</td></tr>';
+      }
+
+      const contentHtml = `
+        <div class="page-header">
+          <div class="page-header-left">
+            <h1>Ajustes operacionais</h1>
+            <p>Consolidação de decisões com base nas triagens do técnico (demo).</p>
+          </div>
+          <div class="page-header-right">
+            <div class="search-bar" style="max-width:360px;">
+              ${icon('search', 15)}
+              <input id="ajustesSearch" placeholder="Buscar por paciente, queixa, risco ou prioridade" />
+            </div>
+          </div>
+        </div>
+
+        <div class="content-grid-eq">
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Registros para revisão</div>
+                  <div class="card-subtitle">Filtrado por técnico: ${tecnico ? tecnico.nome : 'Técnico Demo'}</div>
+                </div>
+                <span class="badge badge-primary">${registros.length} registros</span>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Data</th>
+                      <th>Paciente</th>
+                      <th>Risco</th>
+                      <th>Prioridade</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ajustesTbody">${renderTable('')}</tbody>
+                </table>
+              </div>
+            </div>
+
+            <div style="margin-top:24px;">
+              <a href="../../index.html" class="btn btn-ghost">Voltar para página inicial</a>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Resumo</div>
+                  <div class="card-subtitle">Ações sugeridas (demo)</div>
+                </div>
+              </div>
+
+              <div class="stat-grid" style="grid-template-columns:1fr;">
+                <div class="stat-card" style="margin-bottom:16px;">
+                  <div class="stat-icon bg-warning-soft">${icon('filter', 18)}</div>
+                  <div class="stat-value">${registros.filter(r => !r.encaminhado).length}</div>
+                  <div class="stat-label">Pendentes</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-icon bg-info-soft">${icon('send', 18)}</div>
+                  <div class="stat-value">${registros.filter(r => r.encaminhado).length}</div>
+                  <div class="stat-label">Encaminhados</div>
+                </div>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Observação final</label>
+                <textarea class="form-textarea" id="ajustesObs" placeholder="Ex.: priorizar casos de alto risco e alinhar próximos passos com o supervisor"></textarea>
+                <div class="form-hint">Apenas visual (demo).</div>
+                <button class="btn btn-primary" style="margin-top:10px; width:100%;" onclick="window.scrollTo(0,0)">Salvar (demo)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      buildLayout({
+        role: 'tecnico',
+        userName: (tecnico && tecnico.nome) ? tecnico.nome : 'Técnico Demo',
+        pageTitle: 'Técnico — Ajustes',
+        backPath: '../../index.html',
+        navItems: [
+          { icon: 'chart', label: 'Dashboard', href: 'index.html' },
+          { icon: 'user_plus', label: 'Cadastro', href: 'cadastro.html' },
+          { icon: 'activity', label: 'Triagem', href: 'triagem.html' },
+          { icon: 'send', label: 'Encaminhamento', href: 'encaminhamento.html' },
+          { icon: 'settings', label: 'Ajustes', href: 'ajustes.html', active: true },
+        ],
+        contentHtml
+      });
+
+      // listeners
+      const input = document.getElementById('ajustesSearch');
+      if (input) {
+        input.addEventListener('input', () => {
+          const tbody = document.getElementById('ajustesTbody');
+          if (tbody) tbody.innerHTML = renderTable(input.value);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+

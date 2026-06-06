@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paciente — Histórico</title>
+  <link rel="stylesheet" href="../../css/global.css" />
+  <script src="../../js/layout.js"></script>
+  <script src="../../js/app.js"></script>
+</head>
+<body>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const contentRoot = document.createElement('div');
+      contentRoot.className = 'fade-in';
+      contentRoot.innerHTML = [
+        '<div class="page-header">',
+          '<div class="page-header-left">',
+            '<h1>Histórico do acompanhamento</h1>',
+            '<p>Evoluções e sessões registradas (demo).</p>',
+          '</div>',
+          '<div class="page-header-right">',
+            '<span class="badge badge-primary">Timeline</span>',
+          '</div>',
+        '</div>',
+
+        '<div class="content-grid-eq">',
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Linha do tempo</div>',
+                  '<div class="card-subtitle">Últimas mudanças clínicas.</div>',
+                '</div>',
+                '<a class="btn btn-secondary btn-sm" href="agenda.html">Voltar para agenda</a>',
+              '</div>',
+
+              '<div class="timeline">',
+                '<div class="timeline-item">',
+                  '<div class="timeline-date">10/06</div>',
+                  '<div class="timeline-title">Sessão agendada</div>',
+                  '<div class="timeline-body">Preparação: revisar metas e registrar pontos objetivos ao final.</div>',
+                '</div>',
+                '<div class="timeline-item">',
+                  '<div class="timeline-date">03/06</div>',
+                  '<div class="timeline-title">Evolução · Sessão 12</div>',
+                  '<div class="timeline-body">Melhora em episódios de ansiedade; maior adesão a respiração e reestruturação cognitiva.</div>',
+                '</div>',
+                '<div class="timeline-item">',
+                  '<div class="timeline-date">28/05</div>',
+                  '<div class="timeline-title">Planejamento</div>',
+                  '<div class="timeline-body">Ajuste de tarefas de casa e acompanhamento de sinais de alerta.</div>',
+                '</div>',
+                '<div class="timeline-item">',
+                  '<div class="timeline-date">01/06</div>',
+                  '<div class="timeline-title">Documento em revisão</div>',
+                  '<div class="timeline-body">Relatório técnico pendente de validação do supervisor (demo).</div>',
+                '</div>',
+              '</div>',
+            '</div>',
+
+            '<div style="margin-top:24px;">',
+              '<a href="../../index.html" class="btn btn-ghost">Voltar para página inicial</a>',
+            '</div>',
+          '</div>',
+
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Sessões registradas</div>',
+                  '<div class="card-subtitle">Lista com status e resumo.</div>',
+                '</div>',
+                '<span class="badge badge-muted">Somente demo</span>',
+              '</div>',
+
+              '<div class="table-wrap">',
+                '<table>',
+                  '<thead>',
+                    '<tr>',
+                      '<th>Data</th>',
+                      '<th>Sessão</th>',
+                      '<th>Status</th>',
+                      '<th>Resumo</th>',
+                    '</tr>',
+                  '</thead>',
+                  '<tbody id="histTbody">',
+                    '<tr data-search="03/06 12 realizada">',
+                      '<td>03/06</td>',
+                      '<td>12</td>',
+                      '<td><span class="badge badge-success">Realizada</span></td>',
+                      '<td>Melhora com estratégias e adesão.</td>',
+                    '</tr>',
+                    '<tr data-search="28/05 10 realizada">',
+                      '<td>28/05</td>',
+                      '<td>10</td>',
+                      '<td><span class="badge badge-success">Realizada</span></td>',
+                      '<td>Ajuste de tarefas de casa.</td>',
+                    '</tr>',
+                    '<tr data-search="10/06 13 agendada">',
+                      '<td>10/06</td>',
+                      '<td>13</td>',
+                      '<td><span class="badge badge-info">Agendada</span></td>',
+                      '<td>Revisão de metas e objetivos.</td>',
+                    '</tr>',
+                  '</tbody>',
+                '</table>',
+              '</div>',
+            '</div>',
+
+            '<div style="margin-top:24px;" class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Acompanhamento (demo)</div>',
+                  '<div class="card-subtitle">Campo rápido para registrar observação.</div>',
+                '</div>',
+                '<span class="badge badge-warning">Rascunho</span>',
+              '</div>',
+
+              '<div class="form-group">',
+                '<label class="form-label" for="obsRapida">Observação</label>',
+                '<textarea class="form-textarea" id="obsRapida" placeholder="Escreva uma breve observação para levar à próxima sessão."></textarea>',
+              '</div>',
+              '<div style="display:flex; gap:10px; flex-wrap:wrap;">',
+                '<button type="button" class="btn btn-primary" id="btnSalvarObs">Salvar rascunho</button>',
+                '<button type="button" class="btn btn-secondary" id="btnLimparObs">Limpar</button>',
+              '</div>',
+              '<div class="form-hint">Nada é persistido (somente demo).</div>',
+            '</div>',
+        '</div>'
+      ].join('');
+
+      buildLayout({
+        role: 'paciente',
+        userName: 'Paciente Demo',
+        pageTitle: 'Histórico',
+        backPath: '../../index.html',
+        navItems: [
+          { icon: 'home', label: 'Dashboard', href: 'index.html' },
+          { icon: 'calendar', label: 'Agenda', href: 'agenda.html' },
+          { icon: 'history', label: 'Histórico', href: 'historico.html', active: true },
+          { icon: 'user', label: 'Perfil', href: 'perfil.html' }
+        ],
+        contentHtml: contentRoot.innerHTML
+      });
+
+      const obs = document.getElementById('obsRapida');
+      const btnSalvar = document.getElementById('btnSalvarObs');
+      const btnLimpar = document.getElementById('btnLimparObs');
+
+      if (btnSalvar) {
+        btnSalvar.addEventListener('click', () => {
+          const txt = obs && obs.value ? obs.value.trim() : '';
+          if (!txt || txt.length < 8) {
+            if (typeof showToast === 'function') showToast('Escreva uma observação (mín. 8 caracteres).', 'warning');
+            else alert('Escreva uma observação (mín. 8 caracteres).');
+            return;
+          }
+          if (typeof showToast === 'function') showToast('Rascunho salvo (demo).', 'success');
+          else alert('Rascunho salvo (demo).');
+        });
+      }
+
+      if (btnLimpar) {
+        btnLimpar.addEventListener('click', () => {
+          if (obs) obs.value = '';
+          if (typeof showToast === 'function') showToast('Campo limpo (demo).', 'info');
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+

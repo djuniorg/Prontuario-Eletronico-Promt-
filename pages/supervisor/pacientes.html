@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supervisor — Pacientes</title>
+  <link rel="stylesheet" href="../../css/global.css" />
+  <script src="../../js/layout.js"></script>
+  <script src="../../js/app.js"></script>
+</head>
+<body>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const contentRoot = document.createElement('div');
+      contentRoot.innerHTML = '<div class="fade-in">Carregando...</div>';
+
+      const data = await loadJSON('../../data/dados.json');
+
+      const supervisorId = 1; // demo
+
+      const supervisor = (data.supervisores || []).find(s => s.id === supervisorId);
+
+      const pacientes = (data.pacientes || []).filter(p => p.supervisor === supervisorId);
+
+      const pacientesTbody = pacientes.map(p => {
+        const estudante = (data.estudantes || []).find(e => e.id === p.estudante) || null;
+        const initials = p.nome.split(' ').map(x => x[0]).slice(0,2).join('');
+        return [
+          '<tr data-search="',
+            (p.nome + ' ' + (p.status||'') + ' ' + (p.risco||'') + ' ' + (p.queixa||'')).toLowerCase(),
+          '">',
+            '<td>',
+              '<div style="display:flex; align-items:center; gap:12px;">',
+                '<div class="avatar avatar-md" style="background:var(--clr-primary-mid);">',
+                  initials,
+                '</div>',
+                '<div>',
+                  '<div style="font-size:13.5px; font-weight:700;">', p.nome, '</div>',
+                  '<div style="font-size:12px; color:var(--clr-text-sub); margin-top:2px;">',
+                    'Queixa: ', (p.queixa || '-'),
+                  '</div>',
+                '</div>',
+              '</div>',
+            '</td>',
+            '<td>',
+              statusBadge(p.status),
+            '</td>',
+            '<td>',
+              statusBadgeRisco(p.risco),
+            '</td>',
+            '<td>',
+              p.ultimaSessao ? p.ultimaSessao.slice(8,10)+'/'+p.ultimaSessao.slice(5,7) : '—',
+            '</td>',
+            '<td>',
+              '<div style="display:flex; gap:10px; flex-wrap:wrap;">',
+                '<a class="btn btn-ghost btn-sm" href="feedback.html?pacienteId='+p.id+'">Revisar feedback</a>',
+                (estudante ? '<span class="badge badge-muted" title="Estudante atribuído">'+estudante.nome.split(' ')[0]+'</span>' : ''),
+              '</div>',
+            '</td>',
+          '</tr>'
+        ].join('');
+      }).join('');
+
+      function statusBadge(status){
+        const s=(status||'').toLowerCase();
+        if(s==='ativo'||s==='agente'||s==='em acompanhamento'||s==='ativo') return '<span class="badge badge-success">Ativo</span>';
+        if(s.includes('triagem')) return '<span class="badge badge-warning">Em triagem</span>';
+        if(s.includes('aguard')) return '<span class="badge badge-info">Aguardando</span>';
+        if(s.includes('encerr')) return '<span class="badge badge-muted">Encerrado</span>';
+        if(s.includes('agend')) return '<span class="badge badge-info">Agendada</span>';
+        if(s.includes('realiz')) return '<span class="badge badge-success">Realizada</span>';
+        if(s.includes('cancel')) return '<span class="badge badge-danger">Cancelada</span>';
+        return '<span class="badge badge-muted">'+(status||'-')+'</span>';
+      }
+
+      function statusBadgeRisco(r){
+        const s=(r||'').toLowerCase();
+        if(s==='baixo') return '<span class="badge badge-success">Baixo</span>';
+        if(s==='medio'||s==='médio') return '<span class="badge badge-warning">Médio</span>';
+        if(s==='alto') return '<span class="badge badge-danger">Alto</span>';
+        return '<span class="badge badge-muted">'+(r||'-')+'</span>';
+      }
+
+      contentRoot.innerHTML = [
+        '<div class="page-header">',
+          '<div class="page-header-left">',
+            '<h1>Pacientes supervisionados</h1>',
+            '<p>Lista de pacientes atribuídos ao supervisor, com status clínico, risco e último registro.</p>',
+          '</div>',
+          '<div class="page-header-right">',
+            '<div class="search-bar" style="max-width:320px;">',
+              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
+                '<circle cx="11" cy="11" r="8"/>',
+                '<line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+              '</svg>',
+              '<input id="supPacienteSearch" placeholder="Buscar por nome, status ou risco" />',
+            '</div>',
+          '</div>',
+        '</div>',
+
+        '<div class="content-grid-eq">',
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Tabela de pacientes</div>',
+                  '<div class="card-subtitle">Dados simulados (demo).</div>',
+                '</div>',
+                '<span class="badge badge-primary">Supervisor</span>',
+              '</div>',
+
+              '<div class="table-wrap">',
+                '<table>',
+                  '<thead>',
+                    '<tr>',
+                      '<th>Paciente</th>',
+                      '<th>Status</th>',
+                      '<th>Risco</th>',
+                      '<th>Último atendimento</th>',
+                      '<th>Ações</th>',
+                    '</tr>',
+                  '</thead>',
+                  '<tbody id="supPacientesTbody">',
+                    pacientesTbody || '<tr><td colspan="5"><div class="empty-state" style="padding:30px 0;">'+
+                      '<h3>Nenhum paciente supervisionado</h3><p>Sem dados para exibir (demo).</p>'+
+                    '</div></td></tr>',
+                  '</tbody>',
+                '</table>',
+              '</div>',
+            '</div>',
+          '</div>',
+
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Resumo clínico</div>',
+                  '<div class="card-subtitle">Atalhos para revisão</div>',
+                '</div>',
+              '</div>',
+              '<div class="stat-grid" style="grid-template-columns:1fr 1fr;">',
+                '<div class="stat-card">',
+                  '<div class="stat-icon bg-success-soft">',
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/></svg>',
+                  '</div>',
+                  '<div class="stat-value">'+pacientes.length+'</div>',
+                  '<div class="stat-label">Pacientes</div>',
+                '</div>',
+                '<div class="stat-card">',
+                  '<div class="stat-icon bg-warning-soft">',
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+                  '</div>',
+                  '<div class="stat-value">'+(pacientes.filter(p=> (p.risco||'').toLowerCase()==='alto').length)+'</div>',
+                  '<div class="stat-label">Risco alto</div>',
+                '</div>',
+              '</div>',
+              '<div class="section-divider"></div>',
+              '<div class="timeline" style="padding-left:0;">',
+                '<div class="timeline-item">',
+                  '<div class="timeline-date">Próximo passo</div>',
+                  '<div class="timeline-title">Revisar feedbacks pendentes</div>',
+                  '<div class="timeline-body">Acesse “Feedback” para aprovar/registrar observações.</div>',
+                '</div>',
+                '<div class="timeline-item">',
+                  '<div class="timeline-date">Triagens</div>',
+                  '<div class="timeline-title">Acompanhar encaminhamentos</div>',
+                  '<div class="timeline-body">Veja quais triagens estão aguardando decisão.</div>',
+              '</div>',
+              '<div style="margin-top:18px;">',
+                '<a href="feedback.html" class="btn btn-primary btn-sm">Abrir feedback</a>',
+                ' <a href="triagens.html" class="btn btn-ghost btn-sm">Ver triagens</a>',
+              '</div>',
+            '</div>',
+
+            '<div style="margin-top:24px;">',
+              '<a href="../../index.html" class="btn btn-ghost">Voltar para página inicial</a>',
+            '</div>',
+          '</div>',
+        '</div>'
+      ].join('');
+
+      // Monta layout do app (sidebar/topbar) e injeta o HTML gerado
+      if (typeof buildLayout === 'function') {
+        buildLayout({
+          role: 'supervisor',
+          userName: (supervisor && supervisor.nome) ? supervisor.nome : 'Supervisor Demo',
+          pageTitle: 'Supervisor — Pacientes',
+          backPath: '../../index.html',
+          navItems: [
+            { icon: 'chart', label: 'Dashboard', href: 'index.html' },
+            { icon: 'users', label: 'Pacientes', href: 'pacientes.html', active: true },
+            { icon: 'activity', label: 'Triagens', href: 'triagens.html' },
+            { icon: 'message', label: 'Feedback', href: 'feedback.html' },
+            { icon: 'file', label: 'Relatórios', href: 'relatorios.html' },
+          ],
+          contentHtml: contentRoot.innerHTML
+        });
+      }
+
+      // Depois do buildLayout, o DOM muda: reanexa listeners na tabela recém-inserida
+      const input = document.getElementById('supPacienteSearch');
+      const rows = document.querySelectorAll('#supPacientesTbody tr');
+      if (input) {
+        input.addEventListener('input', () => {
+          const q = (input.value || '').trim().toLowerCase();
+          rows.forEach(r => {
+            const txt = (r.getAttribute('data-search') || '').toLowerCase();
+            r.style.display = (!q || txt.includes(q)) ? '' : 'none';
+          });
+        });
+      }
+
+    });
+  </script>
+</body>
+</html>
+

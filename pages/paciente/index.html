@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paciente — Dashboard</title>
+  <link rel="stylesheet" href="../../css/global.css" />
+  <script src="../../js/layout.js"></script>
+  <script src="../../js/app.js"></script>
+</head>
+<body>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const contentRoot = document.createElement('div');
+      contentRoot.className = 'fade-in';
+      contentRoot.innerHTML = [
+        '<div class="page-header">',
+          '<div class="page-header-left">',
+            '<h1>Dashboard do paciente</h1>',
+            '<p>Visão geral do acompanhamento, próximas ações e histórico recente (demo).</p>',
+          '</div>',
+          '<div class="page-header-right">',
+            '<span class="badge badge-info">Em acompanhamento</span>',
+          '</div>',
+        '</div>',
+
+        '<div class="content-grid-eq">',
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Próximas consultas</div>',
+                  '<div class="card-subtitle">Agenda do período atual.</div>',
+                '</div>',
+                '<a class="btn btn-secondary btn-sm" href="agenda.html">Abrir agenda</a>',
+              '</div>',
+
+              '<div class="table-wrap">',
+                '<table>',
+                  '<thead>',
+                    '<tr>',
+                      '<th>Data</th>',
+                      '<th>Hora</th>',
+                      '<th>Profissional</th>',
+                      '<th>Status</th>',
+                      '<th>Ação</th>',
+                    '</tr>',
+                  '</thead>',
+                  '<tbody>',
+                    '<tr>',
+                      '<td>10/06</td>',
+                      '<td>14:00</td>',
+                      '<td>Estudante João Pereira</td>',
+                      '<td><span class="badge badge-info">Agendada</span></td>',
+                      '<td><a class="btn btn-ghost btn-sm" href="historico.html">Ver histórico</a></td>',
+                    '</tr>',
+                    '<tr>',
+                      '<td>12/06</td>',
+                      '<td>15:30</td>',
+                      '<td>Estudante João Pereira</td>',
+                      '<td><span class="badge badge-warning">Pendente</span></td>',
+                      '<td><a class="btn btn-ghost btn-sm" href="agenda.html">Confirmar presença</a></td>',
+                    '</tr>',
+                  '</tbody>',
+                '</table>',
+              '</div>',
+            '</div>',
+
+            '<div style="margin-top:24px;" class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Linha do tempo</div>',
+                  '<div class="card-subtitle">Evoluções e pontos de atenção.</div>',
+                '</div>',
+                '<span class="badge badge-primary">Últimos registros</span>',
+              '</div>',
+
+              '<div class="timeline">',
+                '<div class="timeline-item">',
+                  '<div class="timeline-date">03/06</div>',
+                  '<div class="timeline-title">Evolução · Sessão 12</div>',
+                  '<div class="timeline-body">Melhora gradual: redução da ansiedade antes do trabalho e melhor adesão às estratégias.</div>',
+                '</div>',
+                '<div class="timeline-item">',
+                  '<div class="timeline-date">01/06</div>',
+                  '<div class="timeline-title">Documento em revisão</div>',
+                  '<div class="timeline-body">Relatório técnico enviado ao supervisor para validação (demo).</div>',
+                '</div>',
+                '<div class="timeline-item">',
+                  '<div class="timeline-date">28/05</div>',
+                  '<div class="timeline-title">Planejamento de intervenções</div>',
+                  '<div class="timeline-body">Tarefas de casa ajustadas: respiração diafragmática + reestruturação cognitiva.</div>',
+                '</div>',
+              '</div>',
+            '</div>',
+
+            '<div style="margin-top:24px;">',
+              '<a href="../../index.html" class="btn btn-ghost">Voltar para página inicial</a>',
+            '</div>',
+          '</div>',
+
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Resumo clínico</div>',
+                  '<div class="card-subtitle">Dados simulados para demonstração.</div>',
+                '</div>',
+              '</div>',
+
+              '<div class="stat-grid">',
+                '<div class="stat-card">',
+                  '<div class="stat-icon bg-purple-soft">',
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/></svg>',
+                  '</div>',
+                  '<div class="stat-value">Ativo</div>',
+                  '<div class="stat-label">Status atual</div>',
+                '</div>',
+
+                '<div class="stat-card">',
+                  '<div class="stat-icon bg-purple-soft">',
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+                  '</div>',
+                  '<div class="stat-value">Baixo</div>',
+                  '<div class="stat-label">Risco estimado</div>',
+                '</div>',
+
+                '<div class="stat-card">',
+                  '<div class="stat-icon bg-purple-soft">',
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M9 18h6"/></svg>',
+                  '</div>',
+                  '<div class="stat-value">2</div>',
+                  '<div class="stat-label">Pendências</div>',
+                '</div>',
+              '</div>',
+
+              '<div class="section-divider"></div>',
+
+              '<div class="list-item" style="padding-left:0;">',
+                '<div class="list-item-info">',
+                  '<div class="list-item-title">Próxima ação</div>',
+                  '<div class="list-item-sub">Revisar observações e metas da sessão anterior.</div>',
+                '</div>',
+                '<a class="btn btn-primary btn-sm" href="historico.html">Ver detalhes</a>',
+              '</div>',
+
+              '<div class="list-item" style="padding-left:0;">',
+                '<div class="list-item-info">',
+                  '<div class="list-item-title">Documentos</div>',
+                  '<div class="list-item-sub">Acompanhe revisões e anexos do acompanhamento.</div>',
+                '</div>',
+                '<a class="btn btn-secondary btn-sm" href="perfil.html">Abrir perfil</a>',
+              '</div>',
+            '</div>',
+
+            '<div style="margin-top:24px;" class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Ações rápidas</div>',
+                  '<div class="card-subtitle">Fluxo simples sem backend.</div>',
+                '</div>',
+              '</div>',
+              '<div style="display:flex; gap:10px; flex-wrap:wrap;">',
+                '<a href="agenda.html" class="btn btn-primary btn-sm">Agenda</a>',
+                '<a href="historico.html" class="btn btn-secondary btn-sm">Histórico</a>',
+                '<a href="perfil.html" class="btn btn-ghost btn-sm">Perfil</a>',
+              '</div>',
+              '<div class="section-divider"></div>',
+              '<div class="form-group" style="margin-bottom:0;">',
+                '<label class="form-label">Preferência de comunicação</label>',
+                '<select class="form-select">',
+                  '<option selected>Notificações no sistema</option>',
+                  '<option>E-mail (demo)</option>',
+                  '<option>WhatsApp (demo)</option>',
+                '</select>',
+                '<div class="form-hint">Ajuste somente visual (demo).</div>',
+              '</div>',
+            '</div>',
+          '</div>',
+        '</div>'
+      ].join('');
+
+      buildLayout({
+        role: 'paciente',
+        userName: 'Paciente Demo',
+        pageTitle: 'Dashboard do paciente',
+        backPath: '../../index.html',
+        navItems: [
+          { icon: 'home', label: 'Dashboard', href: 'index.html', active: true },
+          { icon: 'calendar', label: 'Agenda', href: 'agenda.html' },
+          { icon: 'history', label: 'Histórico', href: 'historico.html' },
+          { icon: 'user', label: 'Perfil', href: 'perfil.html' }
+        ],
+        contentHtml: contentRoot.innerHTML
+      });
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estudante — Documentos</title>
+  <link rel="stylesheet" href="../../css/global.css" />
+  <script src="../../js/layout.js"></script>
+  <script src="../../js/app.js"></script>
+</head>
+<body>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const contentRoot = document.createElement('div');
+      contentRoot.innerHTML = [
+        '<div class="page-header">',
+          '<div class="page-header-left">',
+            '<h1>Documentos do acompanhamento</h1>',
+            '<p>Envie anexos e acompanhe o histórico de arquivos enviados ao supervisor.</p>',
+          '</div>',
+          '<div class="page-header-right">',
+            '<span class="badge badge-primary">Upload (demo)</span>',
+          '</div>',
+        '</div>',
+
+        '<div class="content-grid">',
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Upload de documentos</div>',
+                  '<div class="card-subtitle">Sem envio real: validação visual apenas.</div>',
+                '</div>',
+              '</div>',
+
+              '<div class="form-row">',
+                '<div class="form-group">',
+                  '<label class="form-label" for="docPaciente">Paciente</label>',
+                  '<select class="form-select" id="docPaciente">',
+                    '<option selected>Ana Clara Ferreira</option>',
+                    '<option>Carlos Eduardo Lima</option>',
+                    '<option>Fernanda Oliveira Reis</option>',
+                  '</select>',
+                '</div>',
+                '<div class="form-group">',
+                  '<label class="form-label" for="docTipo">Tipo de documento</label>',
+                  '<select class="form-select" id="docTipo">',
+                    '<option selected>Relatório</option>',
+                    '<option>Exame / Teste</option>',
+                    '<option>Imagem / Scan</option>',
+                    '<option>Nota técnica</option>',
+                  '</select>',
+                '</div>',
+              '</div>',
+
+              '<div class="form-group">',
+                '<label class="form-label" for="docArquivo">Arquivo</label>',
+                '<input class="form-input" type="file" id="docArquivo" accept="*/*" />',
+                '<div class="form-hint">Para demonstração: nenhum arquivo será enviado para servidor.</div>',
+              '</div>',
+
+              '<div style="display:flex; gap:10px; flex-wrap:wrap;">',
+                '<button type="button" class="btn btn-primary" id="btnEnviarDoc">Enviar para revisão</button>',
+                '<button type="button" class="btn btn-secondary" id="btnLimpar">Limpar</button>',
+              '</div>',
+
+              '<div class="section-divider"></div>',
+              '<div class="card-subtitle">Após enviar, o documento aparecerá no histórico abaixo com status de revisão (demo).</div>',
+            '</div>',
+
+            '<div style="height:16px;"></div>',
+
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Observações ao supervisor</div>',
+                  '<div class="card-subtitle">Contexto clínico para avaliação do anexo.</div>',
+                '</div>',
+              '</div>',
+              '<div class="form-group">',
+                '<label class="form-label" for="docObs">Comentário</label>',
+                '<textarea class="form-textarea" id="docObs" placeholder="Explique por que este documento é relevante e o que você espera da revisão."></textarea>',
+              '</div>',
+            '</div>',
+          '</div>',
+
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Histórico de arquivos enviados</div>',
+                  '<div class="card-subtitle">Status por documento.</div>',
+                '</div>',
+                '<span class="badge badge-muted">Últimos envios</span>',
+              '</div>',
+
+              '<div class="table-wrap">',
+                '<table>',
+                  '<thead>',
+                    '<tr>',
+                      '<th>Arquivo</th><th>Paciente</th><th>Data</th><th>Status</th>',
+                    '</tr>',
+                  '</thead>',
+                  '<tbody id="docsTbody">',
+                    '<tr data-status="pendente">',
+                      '<td>Relatório Junho 2026.pdf</td><td>Carlos Eduardo Lima</td><td>01/06</td><td><span class="badge badge-warning">Pendente</span></td>',
+                    '</tr>',
+                    '<tr data-status="aprovado">',
+                      '<td>Teste Psicológico - Scan.jpg</td><td>Ana Clara Ferreira</td><td>15/05</td><td><span class="badge badge-success">Aprovado</span></td>',
+                    '</tr>',
+                    '<tr data-status="revisao">',
+                      '<td>Nota de Evolução Clínica.docx</td><td>Fernanda Oliveira Reis</td><td>28/05</td><td><span class="badge badge-info">Em revisão</span></td>',
+                    '</tr>',
+                  '</tbody>',
+                '</table>',
+              '</div>',
+            '</div>',
+
+            '<div style="margin-top:24px;">',
+              '<a href="../../index.html" class="btn btn-ghost">Voltar para página inicial</a>',
+            '</div>',
+          '</div>',
+        '</div>'
+      ].join('');
+
+      buildLayout({
+        role: 'estudante',
+        userName: 'Aluno João Pereira',
+        pageTitle: 'Documentos',
+        backPath: '../../index.html',
+        navItems: [
+          { icon: 'home', label: 'Dashboard', href: 'index.html' },
+          { icon: 'users', label: 'Pacientes', href: 'pacientes.html' },
+          { icon: 'calendar', label: 'Agenda', href: 'agenda.html' },
+          { icon: 'edit', label: 'Evolução', href: 'evolucao.html' },
+          { icon: 'file', label: 'Documentos', href: 'documentos.html', active: true }
+        ],
+        contentHtml: contentRoot.innerHTML
+      });
+
+      const btnEnviarDoc = document.getElementById('btnEnviarDoc');
+      const btnLimpar = document.getElementById('btnLimpar');
+      const fileInput = document.getElementById('docArquivo');
+      const docPaciente = document.getElementById('docPaciente');
+
+      if (btnLimpar) {
+        btnLimpar.addEventListener('click', () => {
+          if (fileInput) fileInput.value = '';
+          const obs = document.getElementById('docObs');
+          if (obs) obs.value = '';
+          if (typeof showToast === 'function') showToast('Formulário limpo (demo).', 'info');
+        });
+      }
+
+      if (btnEnviarDoc) {
+        btnEnviarDoc.addEventListener('click', () => {
+          const nome = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : 'Arquivo (demo)';
+          const paciente = docPaciente ? docPaciente.options[docPaciente.selectedIndex].text : 'Paciente';
+
+          const tbody = document.getElementById('docsTbody');
+          if (tbody) {
+            const tr = document.createElement('tr');
+            tr.setAttribute('data-status', 'pendente');
+            tr.innerHTML = '<td>' + nome + '</td><td>' + paciente + '</td><td>Hoje</td><td><span class="badge badge-warning">Pendente</span></td>';
+            tbody.prepend(tr);
+          }
+
+          if (typeof showToast === 'function') showToast('Documento enviado para revisão (demo).', 'success');
+          if (fileInput) fileInput.value = '';
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paciente — Perfil</title>
+  <link rel="stylesheet" href="../../css/global.css" />
+  <script src="../../js/layout.js"></script>
+  <script src="../../js/app.js"></script>
+</head>
+<body>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const contentRoot = document.createElement('div');
+      contentRoot.className = 'fade-in';
+      contentRoot.innerHTML = [
+        '<div class="page-header">',
+          '<div class="page-header-left">',
+            '<h1>Perfil do paciente</h1>',
+            '<p>Dados do acompanhamento, preferências e informações gerais (demo).</p>',
+          '</div>',
+          '<div class="page-header-right">',
+            '<span class="badge badge-success">Ativo</span>',
+          '</div>',
+        '</div>',
+
+        '<div class="content-grid-eq">',
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Dados pessoais</div>',
+                  '<div class="card-subtitle">Somente leitura/edição local (demo).</div>',
+                '</div>',
+                '<span class="badge badge-muted">Sem backend</span>',
+              '</div>',
+
+              '<div class="form-row">',
+                '<div class="form-group">',
+                  '<label class="form-label">Nome</label>',
+                  '<input class="form-input" value="Ana Clara Ferreira" />',
+                '</div>',
+                '<div class="form-group">',
+                  '<label class="form-label">Data de nascimento</label>',
+                  '<input class="form-input" value="03/09/1998" />',
+                '</div>',
+              '</div>',
+
+              '<div class="form-row">',
+                '<div class="form-group">',
+                  '<label class="form-label">Contato</label>',
+                  '<input class="form-input" value="(11) 9XXXX-1234" />',
+                '</div>',
+                '<div class="form-group">',
+                  '<label class="form-label">E-mail</label>',
+                  '<input class="form-input" value="ana.clara@email.com" />',
+                '</div>',
+              '</div>',
+
+              '<div class="section-divider"></div>',
+
+              '<div style="display:flex; gap:10px; flex-wrap:wrap;">',
+                '<button type="button" class="btn btn-primary" id="btnSalvarPerfil">Salvar alterações</button>',
+                '<button type="button" class="btn btn-secondary" id="btnResetPerfil">Reset</button>',
+              '</div>',
+              '<div class="form-hint">Apenas demonstração visual — nada é persistido.</div>',
+            '</div>',
+
+            '<div style="margin-top:24px;" class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Preferências do acompanhamento</div>',
+                  '<div class="card-subtitle">Preferências e lembretes.</div>',
+                '</div>',
+              '</div>',
+
+              '<div class="form-group">',
+                '<label class="form-label">Como você prefere receber avisos?</label>',
+                '<select class="form-select">',
+                  '<option selected>Notificações no sistema</option>',
+                  '<option>E-mail (demo)</option>',
+                  '<option>WhatsApp (demo)</option>',
+                '</select>',
+              '</div>',
+
+              '<div class="form-row">',
+                '<div class="form-group">',
+                  '<label class="form-label">Horário de lembretes</label>',
+                  '<select class="form-select">',
+                    '<option selected>08:00</option>',
+                    '<option>12:00</option>',
+                    '<option>18:00</option>',
+                  '</select>',
+                '</div>',
+                '<div class="form-group">',
+                  '<label class="form-label">Frequência</label>',
+                  '<select class="form-select">',
+                    '<option selected>Semanal</option>',
+                    '<option>Diária (demo)</option>',
+                    '<option>Somente quando houver</option>',
+                  '</select>',
+                '</div>',
+              '</div>',
+            '</div>',
+          '</div>',
+
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Resumo clínico</div>',
+                  '<div class="card-subtitle">Indicadores do acompanhamento.</div>',
+                '</div>',
+              '</div>',
+
+              '<div class="stat-grid">',
+                '<div class="stat-card">',
+                  '<div class="stat-icon bg-purple-soft">',
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>',
+                  '</div>',
+                  '<div class="stat-value">Ativo</div>',
+                  '<div class="stat-label">Status</div>',
+                '</div>',
+
+                '<div class="stat-card">',
+                  '<div class="stat-icon bg-purple-soft">',
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/><path d="M12 8v4l3 3"/></svg>',
+                  '</div>',
+                  '<div class="stat-value">Baixo</div>',
+                  '<div class="stat-label">Risco estimado</div>',
+                '</div>',
+
+                '<div class="stat-card">',
+                  '<div class="stat-icon bg-purple-soft">',
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+                  '</div>',
+                  '<div class="stat-value">+3</div>',
+                  '<div class="stat-label">Tendência (demo)</div>',
+                '</div>',
+              '</div>',
+
+              '<div class="section-divider"></div>',
+
+              '<div class="list-item">',
+                '<div class="list-item-info">',
+                  '<div class="list-item-title">Queixa principal</div>',
+                  '<div class="list-item-sub">Ansiedade e pânico (demo)</div>',
+                '</div>',
+                '<span class="badge badge-info">Em foco</span>',
+              '</div>',
+            '</div>',
+
+            '<div style="margin-top:24px;" class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Documentos enviados</div>',
+                  '<div class="card-subtitle">Histórico de anexos (demo).</div>',
+                '</div>',
+                '<span class="badge badge-muted">Últimos</span>',
+              '</div>',
+
+              '<div class="table-wrap">',
+                '<table>',
+                  '<thead>',
+                    '<tr>',
+                      '<th>Arquivo</th>',
+                      '<th>Data</th>',
+                      '<th>Status</th>',
+                    '</tr>',
+                  '</thead>',
+                  '<tbody>',
+                    '<tr>',
+                      '<td>Relatório Junho 2026.pdf</td>',
+                      '<td>01/06</td>',
+                      '<td><span class="badge badge-warning">Pendente</span></td>',
+                    '</tr>',
+                    '<tr>',
+                      '<td>Teste Psicológico.jpg</td>',
+                      '<td>15/05</td>',
+                      '<td><span class="badge badge-success">Aprovado</span></td>',
+                    '</tr>',
+                    '<tr>',
+                      '<td>Nota técnica.docx</td>',
+                      '<td>28/05</td>',
+                      '<td><span class="badge badge-info">Em revisão</span></td>',
+                    '</tr>',
+                  '</tbody>',
+                '</table>',
+              '</div>',
+            '</div>',
+          '</div>',
+        '</div>'
+      ].join('');
+
+      buildLayout({
+        role: 'paciente',
+        userName: 'Paciente Demo',
+        pageTitle: 'Perfil',
+        backPath: '../../index.html',
+        navItems: [
+          { icon: 'home', label: 'Dashboard', href: 'index.html' },
+          { icon: 'calendar', label: 'Agenda', href: 'agenda.html' },
+          { icon: 'history', label: 'Histórico', href: 'historico.html' },
+          { icon: 'user', label: 'Perfil', href: 'perfil.html', active: true }
+        ],
+        contentHtml: contentRoot.innerHTML
+      });
+
+      const btnSalvarPerfil = document.getElementById('btnSalvarPerfil');
+      const btnResetPerfil = document.getElementById('btnResetPerfil');
+
+      if (btnSalvarPerfil) {
+        btnSalvarPerfil.addEventListener('click', () => {
+          if (typeof showToast === 'function') showToast('Perfil salvo (demo).', 'success');
+          else alert('Perfil salvo (demo).');
+        });
+      }
+
+      if (btnResetPerfil) {
+        btnResetPerfil.addEventListener('click', () => {
+          if (typeof showToast === 'function') showToast('Alterações descartadas (demo).', 'info');
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+

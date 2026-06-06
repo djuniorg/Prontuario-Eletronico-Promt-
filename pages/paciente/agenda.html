@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paciente — Agenda</title>
+  <link rel="stylesheet" href="../../css/global.css" />
+  <script src="../../js/layout.js"></script>
+  <script src="../../js/app.js"></script>
+</head>
+<body>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const contentRoot = document.createElement('div');
+      contentRoot.className = 'fade-in';
+      contentRoot.innerHTML = [
+        '<div class="page-header">',
+          '<div class="page-header-left">',
+            '<h1>Agenda de consultas</h1>',
+            '<p>Compromissos do período atual (demo) com busca simples.</p>',
+          '</div>',
+          '<div class="page-header-right">',
+            '<span class="badge badge-info">Semana atual</span>',
+          '</div>',
+        '</div>',
+
+        '<div class="content-grid-eq">',
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Consultas</div>',
+                  '<div class="card-subtitle">Filtre por data, status ou profissional.</div>',
+                '</div>',
+              '</div>',
+
+              '<div class="table-wrap" style="margin-bottom:16px;">',
+                '<div class="search-bar" style="max-width:none;">',
+                  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
+                    '<circle cx="11" cy="11" r="8"/>',
+                    '<line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+                  '</svg>',
+                  '<input id="agendaSearch" placeholder="Buscar por data, profissional ou status" />',
+                '</div>',
+              '</div>',
+
+              '<div class="table-wrap">',
+                '<table>',
+                  '<thead>',
+                    '<tr>',
+                      '<th>Data</th>',
+                      '<th>Hora</th>',
+                      '<th>Profissional</th>',
+                      '<th>Status</th>',
+                      '<th>Ação</th>',
+                    '</tr>',
+                  '</thead>',
+                  '<tbody id="agendaTbody">',
+                    '<tr data-search="10/06 14:00 joao agendada">',
+                      '<td>10/06</td><td>14:00</td><td>Estudante João Pereira</td>',
+                      '<td><span class="badge badge-info">Agendada</span></td>',
+                      '<td><a class="btn btn-ghost btn-sm" href="historico.html">Ver detalhes</a></td>',
+                    '</tr>',
+                    '<tr data-search="12/06 15:30 joao pendente">',
+                      '<td>12/06</td><td>15:30</td><td>Estudante João Pereira</td>',
+                      '<td><span class="badge badge-warning">Pendente</span></td>',
+                      '<td><button class="btn btn-primary btn-sm" type="button" id="confirmBtn1">Confirmar</button></td>',
+                    '</tr>',
+                    '<tr data-search="28/05 14:00 joao realizada">',
+                      '<td>28/05</td><td>14:00</td><td>Estudante João Pereira</td>',
+                      '<td><span class="badge badge-success">Realizada</span></td>',
+                      '<td><a class="btn btn-secondary btn-sm" href="historico.html">Abrir</a></td>',
+                    '</tr>',
+                  '</tbody>',
+                '</table>',
+              '</div>',
+            '</div>',
+
+            '<div style="margin-top:24px;">',
+              '<a href="../../index.html" class="btn btn-ghost">Voltar para página inicial</a>',
+            '</div>',
+          '</div>',
+
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Resumo rápido</div>',
+                  '<div class="card-subtitle">Atalhos para seu fluxo.</div>',
+                '</div>',
+              '</div>',
+
+              '<div style="display:flex; gap:10px; flex-wrap:wrap;">',
+                '<span class="badge badge-success">Realizadas</span>',
+                '<span class="badge badge-info">Agendadas</span>',
+                '<span class="badge badge-warning">Pendentes</span>',
+              '</div>',
+
+              '<div class="section-divider"></div>',
+
+              '<div class="list-item">',
+                '<div class="list-item-info">',
+                  '<div class="list-item-title">Preparação</div>',
+                  '<div class="list-item-sub">Defina 3 objetivos simples para a sessão.</div>',
+                '</div>',
+                '<span class="badge badge-primary">Checklist</span>',
+              '</div>',
+              '<div class="list-item">',
+                '<div class="list-item-info">',
+                  '<div class="list-item-title">Documentos</div>',
+                  '<div class="list-item-sub">Acompanhe revisão de anexos.</div>',
+                '</div>',
+                '<a class="btn btn-ghost btn-sm" href="perfil.html">Perfil</a>',
+              '</div>',
+
+              '<div class="section-divider"></div>',
+
+              '<div class="form-group" style="margin-bottom:0;">',
+                '<label class="form-label">Status de preparação (demo)</label>',
+                '<select class="form-select">',
+                  '<option value="em-andamento" selected>Em andamento</option>',
+                  '<option value="nao-iniciado">Ainda não iniciado</option>',
+                  '<option value="pronto">Pronto</option>',
+                '</select>',
+                '<div class="form-hint">Somente visual.</div>',
+              '</div>',
+            '</div>',
+
+            '<div style="margin-top:24px;" class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Dica da semana</div>',
+                  '<div class="card-subtitle">Pequenos passos contam.</div>',
+                '</div>',
+                '<span class="badge badge-primary">Orientação</span>',
+              '</div>',
+              '<div class="text-sm text-muted">“Anote 1 situação específica que disparou ansiedade e o que você fez para lidar. Traga para a próxima sessão.”</div>',
+            '</div>',
+          '</div>',
+        '</div>'
+      ].join('');
+
+      buildLayout({
+        role: 'paciente',
+        userName: 'Paciente Demo',
+        pageTitle: 'Agenda',
+        backPath: '../../index.html',
+        navItems: [
+          { icon: 'home', label: 'Dashboard', href: 'index.html' },
+          { icon: 'calendar', label: 'Agenda', href: 'agenda.html', active: true },
+          { icon: 'history', label: 'Histórico', href: 'historico.html' },
+          { icon: 'user', label: 'Perfil', href: 'perfil.html' }
+        ],
+        contentHtml: contentRoot.innerHTML
+      });
+
+      const input = document.getElementById('agendaSearch');
+      const rows = document.querySelectorAll('#agendaTbody tr');
+      if (input) {
+        input.addEventListener('input', () => {
+          const q = (input.value || '').trim().toLowerCase();
+          rows.forEach(r => {
+            const txt = (r.getAttribute('data-search') || '').toLowerCase();
+            r.style.display = (!q || txt.includes(q)) ? '' : 'none';
+          });
+        });
+      }
+
+      const confirmBtn1 = document.getElementById('confirmBtn1');
+      if (confirmBtn1) {
+        confirmBtn1.addEventListener('click', () => {
+          if (typeof showToast === 'function') showToast('Confirmação registrada (demo).', 'success');
+          else alert('Confirmação registrada (demo).');
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supervisor — Feedback</title>
+  <link rel="stylesheet" href="../../css/global.css" />
+  <script src="../../js/layout.js"></script>
+  <script src="../../js/app.js"></script>
+</head>
+<body>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const contentRoot = document.createElement('div');
+      contentRoot.innerHTML = '<div class="fade-in">Carregando...</div>';
+
+      const data = await loadJSON('../../data/dados.json');
+      const supervisorId = 1; // demo
+
+      const pacientes = data.pacientes || [];
+      const estudantes = data.estudantes || [];
+      const evolucoes = (data.evolucoes || []).filter(e => e.supervisorId === supervisorId);
+
+      const params = new URLSearchParams(window.location.search);
+      const pacienteIdFiltro = params.get('pacienteId') ? parseInt(params.get('pacienteId')) : null;
+
+      const evolucoesFiltradas = evolucoes.filter(e => {
+        if (!pacienteIdFiltro) return true;
+        return e.pacienteId === pacienteIdFiltro;
+      });
+
+      const pacientesMap = new Map(pacientes.map(p => [p.id, p]));
+      const estudantesMap = new Map(estudantes.map(e => [e.id, e]));
+
+      const pendentes = evolucoesFiltradas.filter(e => (e.status || '').toLowerCase() !== 'aprovada');
+
+      const contentHtml = [
+        '<div class="page-header">',
+          '<div class="page-header-left">',
+            '<h1>Feedback do supervisor</h1>',
+            '<p>Registros e observações do supervisor para estudantes — demo sem persistência.</p>',
+          '</div>',
+          '<div class="page-header-right">',
+            '<span class="badge badge-primary">Supervisor</span>',
+          '</div>',
+        '</div>',
+
+        '<div class="content-grid">',
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Pendências de revisão</div>',
+                  '<div class="card-subtitle">Selecione um registro para preencher observações</div>',
+                '</div>',
+                '<span class="badge badge-warning">'+pendentes.length+' pendente(s)</span>',
+              '</div>',
+
+              '<div class="table-wrap">',
+                '<table>',
+                  '<thead>',
+                    '<tr>',
+                      '<th>Paciente</th>',
+                      '<th>Estudante</th>',
+                      '<th>Data</th>',
+                      '<th>Status</th>',
+                      '<th>Abrir</th>',
+                    '</tr>',
+                  '</thead>',
+                  '<tbody id="supFeedbackTbody">',
+                    (pendentes.length ? pendentes.map(e => {
+                      const pac = pacientesMap.get(e.pacienteId);
+                      const est = estudantesMap.get(e.estudanteId);
+                      const dt = e.data ? (e.data.slice(8,10)+'/'+e.data.slice(5,7)) : '—';
+                      const st = (e.status || 'pendente').toLowerCase();
+                      const badge = st.includes('pend') ? '<span class="badge badge-warning">Pendente</span>' : '<span class="badge badge-muted">'+e.status+'</span>';
+                      return [
+                        '<tr data-evolucao-id="', e.id, '">',
+                          '<td>', pac ? pac.nome : '-', '</td>',
+                          '<td>', est ? est.nome : '-', '</td>',
+                          '<td>', dt, '</td>',
+                          '<td>', badge, '</td>',
+                          '<td><button class="btn btn-ghost btn-sm" type="button" data-open-evolucao="', e.id, '">Revisar</button></td>',
+                        '</tr>'
+                      ].join('');
+                    }).join('') : '<tr><td colspan="5">'+
+                      '<div class="empty-state" style="padding:30px 0;">'+
+                        '<h3>Nenhum feedback pendente</h3><p>Sem registros aguardando revisão (demo).</p>'+
+                      '</div>'+
+                    '</td></tr>') ,
+                  '</tbody>',
+                '</table>',
+              '</div>',
+            '</div>',
+          '</div>',
+
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Registro selecionado</div>',
+                  '<div class="card-subtitle">Preencha observações e feedback (demo)</div>',
+                '</div>',
+                '<span class="badge badge-muted">Sem backend</span>',
+              '</div>',
+
+              '<div class="form-group">',
+                '<label class="form-label" for="fbPaciente">Paciente</label>',
+                '<input class="form-input" id="fbPaciente" disabled />',
+              '</div>',
+
+              '<div class="form-group">',
+                '<label class="form-label" for="fbEstudante">Estudante</label>',
+                '<input class="form-input" id="fbEstudante" disabled />',
+              '</div>',
+
+              '<div class="form-group">',
+                '<label class="form-label" for="fbTexto">Observação do supervisor</label>',
+                '<textarea class="form-textarea" id="fbTexto" placeholder="Escreva orientação/feedback clínico para o estudante..."></textarea>',
+              '</div>',
+
+              '<div style="display:flex; gap:10px; flex-wrap:wrap;">',
+                '<button type="button" class="btn btn-primary" id="fbSalvar">Salvar (demo)</button>',
+                '<button type="button" class="btn btn-secondary" id="fbLimpar">Limpar</button>',
+              '</div>',
+
+              '<div class="form-hint" style="margin-top:12px;">Ao clicar em “Salvar”, a mensagem aparece como toast (demo), mas não é persistida.</div>',
+            '</div>',
+
+            '<div style="margin-top:24px;">',
+              '<a href="../../index.html" class="btn btn-ghost">Voltar para página inicial</a>',
+            '</div>',
+          '</div>',
+        '</div>'
+      ].join('');
+
+      if (typeof buildLayout === 'function') {
+        buildLayout({
+          role: 'supervisor',
+          userName: 'Supervisor Demo',
+          pageTitle: 'Supervisor — Feedback',
+          backPath: '../../index.html',
+          navItems: [
+            { icon: 'chart', label: 'Dashboard', href: 'index.html' },
+            { icon: 'users', label: 'Pacientes', href: 'pacientes.html' },
+            { icon: 'activity', label: 'Triagens', href: 'triagens.html' },
+            { icon: 'message', label: 'Feedback', href: 'feedback.html', active: true },
+            { icon: 'file', label: 'Relatórios', href: 'relatorios.html' },
+          ],
+          contentHtml
+        });
+      } else {
+        contentRoot.innerHTML = contentHtml;
+      }
+
+      // Após buildLayout, DOM já está montado
+      let selected = null;
+      const pacInput = document.getElementById('fbPaciente');
+      const estInput = document.getElementById('fbEstudante');
+      const fbTexto = document.getElementById('fbTexto');
+      const btnSalvar = document.getElementById('fbSalvar');
+      const btnLimpar = document.getElementById('fbLimpar');
+
+      function setSelected(evolucaoId){
+        selected = evolucoesFiltradas.find(e => e.id === parseInt(evolucaoId));
+        const pac = selected ? pacientesMap.get(selected.pacienteId) : null;
+        const est = selected ? estudantesMap.get(selected.estudanteId) : null;
+        if (pacInput) pacInput.value = pac ? pac.nome : '';
+        if (estInput) estInput.value = est ? est.nome : '';
+        if (fbTexto) fbTexto.value = selected && selected.feedbackSupervisor ? selected.feedbackSupervisor : '';
+      }
+
+      document.querySelectorAll('[data-open-evolucao]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setSelected(btn.getAttribute('data-open-evolucao'));
+        });
+      });
+
+      if (btnLimpar) {
+        btnLimpar.addEventListener('click', () => {
+          selected = null;
+          if (pacInput) pacInput.value = '';
+          if (estInput) estInput.value = '';
+          if (fbTexto) fbTexto.value = '';
+          if (typeof showToast === 'function') showToast('Campos limpos (demo).', 'info');
+        });
+      }
+
+      if (btnSalvar) {
+        btnSalvar.addEventListener('click', () => {
+          const txt = (fbTexto && fbTexto.value ? fbTexto.value.trim() : '');
+          if (!selected) {
+            if (typeof showToast === 'function') showToast('Selecione um registro para revisar (demo).', 'warning');
+            return;
+          }
+          if (!txt || txt.length < 8) {
+            if (typeof showToast === 'function') showToast('Escreva uma observação (mín. 8 caracteres).', 'warning');
+            return;
+          }
+          if (typeof showToast === 'function') showToast('Feedback salvo (demo).', 'success');
+          else alert('Feedback salvo (demo).');
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+

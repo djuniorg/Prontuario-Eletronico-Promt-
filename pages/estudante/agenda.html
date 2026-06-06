@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estudante — Agenda</title>
+  <link rel="stylesheet" href="../../css/global.css" />
+  <script src="../../js/layout.js"></script>
+  <script src="../../js/app.js"></script>
+</head>
+<body>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const contentRoot = document.createElement('div');
+      contentRoot.className = 'fade-in';
+      contentRoot.innerHTML = [
+        '<div class="page-header">',
+          '<div class="page-header-left">',
+            '<h1>Agenda semanal</h1>',
+            '<p>Horários e próximas consultas dos pacientes atribuídos.</p>',
+          '</div>',
+          '<div class="page-header-right">',
+            '<span class="badge badge-info">Semana atual</span>',
+          '</div>',
+        '</div>',
+
+        '<div class="content-grid-eq">',
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Compromissos</div>',
+                  '<div class="card-subtitle">Visualize atendimentos por paciente, sala e status.</div>',
+                '</div>',
+                '<div style="display:flex; gap:10px; flex-wrap:wrap;">',
+                  '<span class="badge badge-success">Realizadas</span>',
+                  '<span class="badge badge-info">Agendadas</span>',
+                  '<span class="badge badge-warning">Pendentes</span>',
+                '</div>',
+              '</div>',
+
+              '<div style="margin-bottom:16px;" class="table-wrap">',
+                '<div class="search-bar" style="max-width:none;">',
+                  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
+                    '<circle cx="11" cy="11" r="8"/>',
+                    '<line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+                  '</svg>',
+                  '<input id="agendaSearch" placeholder="Buscar por paciente, sala ou status" />',
+                '</div>',
+              '</div>',
+
+              '<div class="table-wrap">',
+                '<table>',
+                  '<thead>',
+                    '<tr>',
+                      '<th>Data</th><th>Hora</th><th>Paciente</th><th>Sala</th><th>Status</th>',
+                    '</tr>',
+                  '</thead>',
+                  '<tbody id="agendaTbody">',
+                    '<tr data-search="ana clara a1 agendada">',
+                      '<td>10/06</td><td>14:00</td><td>Ana Clara Ferreira</td><td>A1</td><td><span class="badge badge-info">Agendada</span></td>',
+                    '</tr>',
+                    '<tr data-search="carlos eduardo a2 agendada">',
+                      '<td>11/06</td><td>10:00</td><td>Carlos Eduardo Lima</td><td>A2</td><td><span class="badge badge-info">Agendada</span></td>',
+                    '</tr>',
+                    '<tr data-search="fernanda oliveira b1 pendente">',
+                      '<td>12/06</td><td>15:30</td><td>Fernanda Oliveira Reis</td><td>B1</td><td><span class="badge badge-warning">Evolução pendente</span></td>',
+                    '</tr>',
+                    '<tr data-search="ana clara a1 realizada">',
+                      '<td>28/05</td><td>14:00</td><td>Ana Clara Ferreira</td><td>A1</td><td><span class="badge badge-success">Realizada</span></td>',
+                    '</tr>',
+                  '</tbody>',
+                '</table>',
+              '</div>',
+            '</div>',
+
+            '<div style="margin-top:20px;">',
+              '<div class="card">',
+                '<div class="card-header">',
+                  '<div>',
+                    '<div class="card-title">Próximas consultas</div>',
+                    '<div class="card-subtitle">Resumo para preparação rápida.</div>',
+                  '</div>',
+                  '<a class="btn btn-secondary btn-sm" href="pacientes.html">Ver pacientes</a>',
+                '</div>',
+                '<div class="list-item">',
+                  '<div class="avatar avatar-md" style="background:#2B85D4;">AC</div>',
+                  '<div class="list-item-info">',
+                    '<div class="list-item-title">Ana Clara Ferreira</div>',
+                    '<div class="list-item-sub">Sessão • 10/06 às 14:00</div>',
+                  '</div>',
+                  '<div class="list-item-meta"><span class="badge badge-info">Agendada</span></div>',
+                '</div>',
+                '<div class="list-item">',
+                  '<div class="avatar avatar-md" style="background:#2B85D4;">CL</div>',
+                  '<div class="list-item-info">',
+                    '<div class="list-item-title">Carlos Eduardo Lima</div>',
+                    '<div class="list-item-sub">Sessão • 11/06 às 10:00</div>',
+                  '</div>',
+                  '<div class="list-item-meta"><span class="badge badge-info">Agendada</span></div>',
+                '</div>',
+                '<div class="list-item">',
+                  '<div class="avatar avatar-md" style="background:#2B85D4;">FR</div>',
+                  '<div class="list-item-info">',
+                    '<div class="list-item-title">Fernanda Oliveira Reis</div>',
+                    '<div class="list-item-sub">Sessão • 12/06 às 15:30</div>',
+                  '</div>',
+                  '<div class="list-item-meta"><span class="badge badge-warning">Pendente</span></div>',
+                '</div>',
+              '</div>',
+            '</div>',
+          '</div>',
+
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Ações rápidas</div>',
+                  '<div class="card-subtitle">Atalhos para o fluxo clínico.</div>',
+                '</div>',
+              '</div>',
+              '<div style="display:flex; gap:10px; flex-wrap:wrap;">',
+                '<a href="evolucao.html" class="btn btn-primary btn-sm">Registrar evolução</a>',
+                '<a href="documentos.html" class="btn btn-secondary btn-sm">Enviar anexos</a>',
+              '</div>',
+              '<div class="section-divider"></div>',
+              '<div class="form-group" style="margin-bottom:0;">',
+                '<label class="form-label">Status de preparação</label>',
+                '<select class="form-select" id="prepStatus">',
+                  '<option value="nao-iniciado">Ainda não iniciado</option>',
+                  '<option value="em-andamento" selected>Em andamento</option>',
+                  '<option value="pronto">Pronto</option>',
+                '</select>',
+                '<div class="form-hint">(Demonstração) Use para acompanhar sua rotina.</div>',
+              '</div>',
+            '</div>',
+
+            '<div style="height:16px;"></div>',
+
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Observação do tutor</div>',
+                  '<div class="card-subtitle">Dica para a semana.</div>',
+                '</div>',
+                '<span class="badge badge-primary">Orientação</span>',
+              '</div>',
+              '<div class="text-sm text-muted">“Antes de cada sessão, revise as metas da evolução anterior e registre pontos objetivos após o atendimento.”</div>',
+              '<div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">',
+                '<button type="button" class="btn btn-ghost btn-sm" id="btnChecklist">Salvar checklist</button>',
+              '</div>',
+            '</div>',
+
+            '<div style="margin-top:24px;">',
+              '<a href="../../index.html" class="btn btn-ghost">Voltar para página inicial</a>',
+            '</div>',
+          '</div>',
+        '</div>'
+      ].join('');
+
+      buildLayout({
+        role: 'estudante',
+        userName: 'Aluno João Pereira',
+        pageTitle: 'Agenda semanal',
+        backPath: '../../index.html',
+        navItems: [
+          { icon: 'home', label: 'Dashboard', href: 'index.html' },
+          { icon: 'users', label: 'Pacientes', href: 'pacientes.html' },
+          { icon: 'calendar', label: 'Agenda', href: 'agenda.html', active: true },
+          { icon: 'edit', label: 'Evolução', href: 'evolucao.html' },
+          { icon: 'file', label: 'Documentos', href: 'documentos.html' }
+        ],
+        contentHtml: contentRoot.innerHTML
+      });
+
+      // Ações (dentro da página montada)
+      const input = document.getElementById('agendaSearch');
+      const rows = document.querySelectorAll('#agendaTbody tr');
+      if (input) {
+        input.addEventListener('input', () => {
+          const q = (input.value || '').trim().toLowerCase();
+          rows.forEach(r => {
+            const txt = (r.getAttribute('data-search') || '').toLowerCase();
+            r.style.display = (!q || txt.includes(q)) ? '' : 'none';
+          });
+        });
+      }
+
+      const btn = document.getElementById('btnChecklist');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          if (typeof showToast === 'function') showToast('Registro de preparação salvo (demo).', 'success');
+          else alert('Registro de preparação salvo (demo).');
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+

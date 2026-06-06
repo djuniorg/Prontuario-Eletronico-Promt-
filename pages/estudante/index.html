@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estudante — Dashboard</title>
+  <link rel="stylesheet" href="../../css/global.css" />
+  <script src="../../js/layout.js"></script>
+  <script src="../../js/app.js"></script>
+</head>
+<body>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const contentRoot = document.createElement('div');
+      contentRoot.innerHTML = [
+        '<div class="page-header">',
+          '<div class="page-header-left">',
+            '<h1>Visão geral clínica</h1>',
+            '<p>Indicadores das atividades da semana e itens que aguardam registro/revisão.</p>',
+          '</div>',
+          '<div class="page-header-right">',
+            '<div class="badge badge-primary">Acompanhar pacientes atribuídos</div>',
+          '</div>',
+        '</div>',
+
+        '<div class="stat-grid">',
+          '<div class="stat-card">',
+            '<div class="stat-icon bg-purple-soft">',
+              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/></svg>',
+            '</div>',
+            '<div class="stat-value">5</div>',
+            '<div class="stat-label">Pacientes ativos</div>',
+          '</div>',
+
+          '<div class="stat-card">',
+            '<div class="stat-icon bg-purple-soft">',
+              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+            '</div>',
+            '<div class="stat-value">3</div>',
+            '<div class="stat-label">Atendimentos na semana</div>',
+          '</div>',
+
+          '<div class="stat-card">',
+            '<div class="stat-icon bg-purple-soft">',
+              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+            '</div>',
+            '<div class="stat-value">2</div>',
+            '<div class="stat-label">Evoluções pendentes</div>',
+          '</div>',
+
+          '<div class="stat-card">',
+            '<div class="stat-icon bg-purple-soft">',
+              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+            '</div>',
+            '<div class="stat-value">1</div>',
+            '<div class="stat-label">Documentos enviados</div>',
+          '</div>',
+        '</div>',
+
+        '<div class="content-grid">',
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Próximas atividades</div>',
+                  '<div class="card-subtitle">Priorize pelo status clínico e prazos.</div>',
+                '</div>',
+                '<a href="agenda.html" class="btn btn-secondary btn-sm">Ver agenda</a>',
+              '</div>',
+
+              '<div class="table-wrap">',
+                '<table>',
+                  '<thead>',
+                    '<tr>',
+                      '<th>Data</th><th>Paciente</th><th>Tipo</th><th>Status</th>',
+                    '</tr>',
+                  '</thead>',
+                  '<tbody>',
+                    '<tr><td>10/06</td><td>Ana Clara Ferreira</td><td>Sessão</td><td><span class="badge badge-info">Agendada</span></td></tr>',
+                    '<tr><td>11/06</td><td>Carlos Eduardo Lima</td><td>Sessão</td><td><span class="badge badge-info">Agendada</span></td></tr>',
+                    '<tr><td>12/06</td><td>Fernanda Oliveira Reis</td><td>Sessão</td><td><span class="badge badge-warning">Evolução pendente</span></td></tr>',
+                  '</tbody>',
+                '</table>',
+              '</div>',
+            '</div>',
+
+            '<div class="section-divider"></div>',
+
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Evoluções que aguardam revisão</div>',
+                  '<div class="card-subtitle">Encaminhadas para o supervisor.</div>',
+                '</div>',
+                '<a href="evolucao.html" class="btn btn-primary btn-sm">Registrar evolução</a>',
+              '</div>',
+              '<div class="timeline">',
+                '<div class="timeline-item">',
+                  '<div class="timeline-date">28/05</div>',
+                  '<div class="timeline-title">Ana Clara Ferreira · Sessão 12</div>',
+                  '<div class="timeline-body">Paciente relatou melhora significativa. Aplicação de respiração diafragmática e reestruturação cognitiva.</div>',
+                '</div>',
+                '<div class="timeline-item">',
+                  '<div class="timeline-date">01/06</div>',
+                  '<div class="timeline-title">Carlos Eduardo Lima · Sessão 8</div>',
+                  '<div class="timeline-body">Estratégias de enfrentamento no ambiente de trabalho e comunicação não-violenta.</div>',
+                '</div>',
+              '</div>',
+            '</div>',
+          '</div>',
+
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Mensagens do prontuário</div>',
+                  '<div class="card-subtitle">Acompanhe orientações do supervisor e do paciente.</div>',
+                '</div>',
+                '<span class="badge badge-muted">Notificações recentes</span>',
+              '</div>',
+
+              '<div class="notif-item">',
+                '<span class="notif-dot-indicator" style="background:#D63B3B;"></span>',
+                '<div style="flex:1;">',
+                  '<div class="notif-title">Feedback do supervisor</div>',
+                  '<div class="notif-desc">“Boa evolução. Continuar com o plano terapêutico atual.”</div>',
+                  '<div class="notif-time">Há 1 dia</div>',
+                '</div>',
+              '</div>',
+
+              '<div class="notif-item">',
+                '<span class="notif-dot-indicator" style="background:#2B85D4;"></span>',
+                '<div style="flex:1;">',
+                  '<div class="notif-title">Nova mensagem do paciente</div>',
+                  '<div class="notif-desc">“Estou melhor, obrigada! Os exercícios ajudaram muito.”</div>',
+                  '<div class="notif-time">Há 2 dias</div>',
+                '</div>',
+              '</div>',
+
+              '<div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">',
+                '<a href="pacientes.html" class="btn btn-secondary btn-sm">Abrir pacientes</a>',
+                '<a href="documentos.html" class="btn btn-ghost btn-sm">Anexos & documentos</a>',
+              '</div>',
+            '</div>',
+
+            '<div style="height:16px;"></div>',
+
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Resumo clínico (último registro)</div>',
+                  '<div class="card-subtitle">Paciente mais recentemente atendido.</div>',
+                '</div>',
+                '<span class="badge badge-success">Em acompanhamento</span>',
+              '</div>',
+
+              '<div class="list-item" style="padding-left:0;">',
+                '<div class="avatar avatar-md" style="background:#2B85D4;">FC</div>',
+                '<div class="list-item-info">',
+                  '<div class="list-item-title">Fernanda Oliveira Reis</div>',
+                  '<div class="list-item-sub">Fobia social e isolamento</div>',
+                '</div>',
+                '<div class="list-item-meta">',
+                  '<span class="badge badge-warning">Prioridade alta</span>',
+                '</div>',
+              '</div>',
+
+              '<div class="section-divider"></div>',
+              '<div class="text-sm text-muted">Última sessão em 03/06</div>',
+              '<div class="mt-8 text-sm"><strong>Observação:</strong> início de exposição gradual e acompanhamento de adesão.</div>',
+            '</div>',
+
+            '<div style="margin-top:24px;">',
+              '<a href="../../index.html" class="btn btn-ghost">Voltar para página inicial</a>',
+            '</div>',
+          '</div>',
+        '</div>'
+      ].join('');
+
+      buildLayout({
+        role: 'estudante',
+        userName: 'Aluno João Pereira',
+        pageTitle: 'Dashboard do Estudante',
+        backPath: '../../index.html',
+        navItems: [
+          { icon: 'home', label: 'Dashboard', href: 'index.html', active: true },
+          { icon: 'users', label: 'Pacientes', href: 'pacientes.html' },
+          { icon: 'calendar', label: 'Agenda', href: 'agenda.html' },
+          { icon: 'edit', label: 'Evolução', href: 'evolucao.html' },
+          { icon: 'file', label: 'Documentos', href: 'documentos.html' }
+        ],
+        contentHtml: contentRoot.innerHTML
+      });
+    });
+  </script>
+</body>
+</html>
+

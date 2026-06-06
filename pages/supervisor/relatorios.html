@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supervisor — Relatórios</title>
+  <link rel="stylesheet" href="../../css/global.css" />
+  <script src="../../js/layout.js"></script>
+  <script src="../../js/app.js"></script>
+</head>
+<body>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const contentRoot = document.createElement('div');
+      contentRoot.innerHTML = '<div class="fade-in">Carregando...</div>';
+
+      const data = await loadJSON('../../data/dados.json');
+      const supervisorId = 1; // demo
+
+      const pacientes = (data.pacientes || []).filter(p => p.supervisor === supervisorId);
+      const evolucoes = (data.evolucoes || []).filter(e => e.supervisorId === supervisorId);
+      const triagens = (data.triagens || []).filter(t => {
+        const pac = (data.pacientes || []).find(p => p.id === t.pacienteId);
+        return pac && pac.supervisor === supervisorId;
+      });
+      const anexos = (data.anexos || []).filter(a => {
+        const pac = (data.pacientes || []).find(p => p.id === a.pacienteId);
+        return pac && pac.supervisor === supervisorId;
+      });
+
+      function toPct(v, total) {
+        if (!total) return 0;
+        return Math.round((v / total) * 100);
+      }
+
+      // Normaliza strings (remove acento) de forma robusta
+      function norm(str) {
+        return (str || '')
+          .toString()
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/\p{Diacritic}/gu, '');
+      }
+
+      const riscoCounts = ['baixo', 'medio', 'alto'].map(k => {
+        const target = norm(k);
+        return pacientes.filter(p => norm(p.risco) === target).length;
+      });
+
+      const aprovadoCount = evolucoes.filter(e => norm(e.status).includes('apro')).length;
+      const pendenteCount = evolucoes.filter(e => norm(e.status).includes('pend')).length;
+
+      // Monta tabelas/anexos
+      const pacientesMap = new Map(pacientes.map(p => [p.id, p]));
+      const tbody = document.createElement('div');
+      const itens = (anexos || []).slice(0, 6);
+
+      const tbodyHtml = itens.length
+        ? itens.map(a => {
+            const pac = pacientesMap.get(a.pacienteId);
+            const dt = a.data ? (a.data.slice(8,10) + '/' + a.data.slice(5,7)) : '—';
+            const st = norm(a.status);
+            const badge = st.includes('pend')
+              ? '<span class="badge badge-warning">Pendente</span>'
+              : st.includes('revis')
+                ? '<span class="badge badge-info">Em revisão</span>'
+                : st.includes('apro')
+                  ? '<span class="badge badge-success">Aprovado</span>'
+                  : '<span class="badge badge-muted">'+(a.status||'-')+'</span>';
+
+            return [
+              '<tr>',
+                '<td>', (a.nome || '-'), '</td>',
+                '<td>', (pac ? pac.nome : '-'), '</td>',
+                '<td>', badge, '</td>',
+                '<td>', dt, '</td>',
+              '</tr>'
+            ].join('');
+          }).join('')
+        : '<tr><td colspan="4"><div class="empty-state" style="padding:30px 0;"><h3>Sem anexos</h3><p>Sem itens para revisar (demo).</p></div></td></tr>';
+
+      const contentHtml = [
+        '<div class="page-header">',
+          '<div class="page-header-left">',
+            '<h1>Relatórios do supervisor</h1>',
+            '<p>Métricas e indicadores simulados para acompanhar evolução, triagens e revisão de anexos.</p>',
+          '</div>',
+          '<div class="page-header-right">',
+            '<span class="badge badge-primary">Supervisor</span>',
+          '</div>',
+        '</div>',
+
+        '<div class="content-grid-eq">',
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Indicadores clínicos</div>',
+                  '<div class="card-subtitle">Visão agregada (demo)</div>',
+                '</div>',
+                '<span class="badge badge-muted">Sem persistência</span>',
+              '</div>',
+
+              '<div class="stat-grid">',
+                '<div class="stat-card">',
+                  '<div class="stat-icon bg-purple-soft">',
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/></svg>',
+                  '</div>',
+                  '<div class="stat-value">'+pacientes.length+'</div>',
+                  '<div class="stat-label">Pacientes supervisionados</div>',
+                '</div>',
+
+                '<div class="stat-card">',
+                  '<div class="stat-icon bg-success-soft">',
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+                  '</div>',
+                  '<div class="stat-value">'+evolucoes.length+'</div>',
+                  '<div class="stat-label">Evoluções registradas</div>',
+                '</div>',
+
+                '<div class="stat-card">',
+                  '<div class="stat-icon bg-warning-soft">',
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>',
+                  '</div>',
+                  '<div class="stat-value">'+triagens.length+'</div>',
+                  '<div class="stat-label">Triagens (filtradas)</div>',
+                '</div>',
+
+                '<div class="stat-card">',
+                  '<div class="stat-icon bg-info-soft">',
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+                  '</div>',
+                  '<div class="stat-value">'+anexos.length+'</div>',
+                  '<div class="stat-label">Anexos em revisão</div>',
+                '</div>',
+              '</div>',
+
+              '<div class="section-divider"></div>',
+
+              '<div class="grid-2" style="align-items:start;">',
+                '<div>',
+                  '<div class="card-title" style="margin-bottom:8px;">Distribuição de risco</div>',
+                  '<div class="text-sm text-muted" style="margin-bottom:14px;">Baixo / Médio / Alto</div>',
+                  '<div style="background:var(--clr-card);border:1px solid var(--clr-border);border-radius:var(--radius-lg);padding:16px;">',
+                    '<div style="display:grid;grid-template-columns:1fr;gap:10px;">',
+                      '<div>',
+                        '<div class="text-sm text-muted" style="display:flex;justify-content:space-between;">',
+                          '<span>Baixo</span>',
+                          '<span>'+riscoCounts[0]+' ('+toPct(riscoCounts[0], pacientes.length)+'%)</span>',
+                        '</div>',
+                        '<div class="progress-bar"><div class="progress-fill" style="width:'+toPct(riscoCounts[0], pacientes.length)+'%"></div></div>',
+                      '</div>',
+                      '<div>',
+                        '<div class="text-sm text-muted" style="display:flex;justify-content:space-between;">',
+                          '<span>Médio</span>',
+                          '<span>'+riscoCounts[1]+' ('+toPct(riscoCounts[1], pacientes.length)+'%)</span>',
+                        '</div>',
+                        '<div class="progress-bar"><div class="progress-fill" style="width:'+toPct(riscoCounts[1], pacientes.length)+'%"></div></div>',
+                      '</div>',
+                      '<div>',
+                        '<div class="text-sm text-muted" style="display:flex;justify-content:space-between;">',
+                          '<span>Alto</span>',
+                          '<span>'+riscoCounts[2]+' ('+toPct(riscoCounts[2], pacientes.length)+'%)</span>',
+                        '</div>',
+                        '<div class="progress-bar"><div class="progress-fill" style="width:'+toPct(riscoCounts[2], pacientes.length)+'%"></div></div>',
+                      '</div>',
+                    '</div>',
+                  '</div>',
+                '</div>',
+
+                '<div>',
+                  '<div class="card-title" style="margin-bottom:8px;">Status de evoluções</div>',
+                  '<div class="text-sm text-muted" style="margin-bottom:14px;">Aprovadas vs Pendentes</div>',
+                  '<div style="background:var(--clr-card);border:1px solid var(--clr-border);border-radius:var(--radius-lg);padding:16px;display:flex;flex-direction:column;gap:14px;">',
+                    '<div>',
+                      '<div class="text-sm text-muted" style="display:flex;justify-content:space-between;">',
+                        '<span>Aprovada</span>',
+                        '<span>'+aprovadoCount+' ('+toPct(aprovadoCount, evolucoes.length)+'%)</span>',
+                      '</div>',
+                      '<div class="progress-bar"><div class="progress-fill" style="width:'+toPct(aprovadoCount, evolucoes.length)+'%; background: var(--clr-success);"></div></div>',
+                    '</div>',
+                    '<div>',
+                      '<div class="text-sm text-muted" style="display:flex;justify-content:space-between;">',
+                        '<span>Pendente</span>',
+                        '<span>'+pendenteCount+' ('+toPct(pendenteCount, evolucoes.length)+'%)</span>',
+                      '</div>',
+                      '<div class="progress-bar"><div class="progress-fill" style="width:'+toPct(pendenteCount, evolucoes.length)+'%; background: var(--clr-warning);"></div></div>',
+                    '</div>',
+                  '</div>',
+                '</div>',
+              '</div>' ,
+
+            '</div>',
+          '</div>',
+
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Anexos e revisões</div>',
+                  '<div class="card-subtitle">Últimos itens do supervisor</div>',
+                '</div>',
+                '<a class="btn btn-ghost btn-sm" href="pacientes.html">Ver pacientes</a>',
+              '</div>',
+              '<div class="table-wrap">',
+                '<table>',
+                  '<thead>',
+                    '<tr>',
+                      '<th>Arquivo</th>',
+                      '<th>Paciente</th>',
+                      '<th>Status</th>',
+                      '<th>Data</th>',
+                    '</tr>',
+                  '</thead>',
+                  '<tbody id="supRelAnexosTbody">'+tbodyHtml+'</tbody>',
+                '</table>',
+              '</div>',
+            '</div>',
+
+            '<div style="margin-top:24px;">',
+              '<a href="../../index.html" class="btn btn-ghost">Voltar para página inicial</a>',
+            '</div>',
+          '</div>',
+        '</div>'
+      ].join('');
+
+      if (typeof buildLayout === 'function') {
+        buildLayout({
+          role: 'supervisor',
+          userName: 'Supervisor Demo',
+          pageTitle: 'Supervisor — Relatórios',
+          backPath: '../../index.html',
+          navItems: [
+            { icon: 'chart', label: 'Dashboard', href: 'index.html' },
+            { icon: 'users', label: 'Pacientes', href: 'pacientes.html' },
+            { icon: 'activity', label: 'Triagens', href: 'triagens.html' },
+            { icon: 'message', label: 'Feedback', href: 'feedback.html' },
+            { icon: 'file', label: 'Relatórios', href: 'relatorios.html', active: true },
+          ],
+          contentHtml
+        });
+      } else {
+        contentRoot.innerHTML = contentHtml;
+      }
+    });
+  </script>
+</body>
+</html>
+

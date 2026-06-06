@@ -1,0 +1,53 @@
+{
+  "pacientes": [
+    { "id": 1, "nome": "Ana Clara Ferreira", "cpf": "123.456.789-00", "dataNasc": "1990-03-15", "telefone": "(11) 98765-4321", "email": "ana.clara@email.com", "endereco": "Rua das Flores, 123 - São Paulo/SP", "status": "ativo", "queixa": "Ansiedade e episódios de pânico", "risco": "baixo", "prioridade": "normal", "estudante": 1, "supervisor": 1, "sessoes": 12, "dataTriagem": "2026-01-10", "ultimaSessao": "2026-05-28" },
+    { "id": 2, "nome": "Carlos Eduardo Lima", "cpf": "987.654.321-00", "dataNasc": "1985-07-22", "telefone": "(11) 91234-5678", "email": "carlos.lima@email.com", "endereco": "Av. Paulista, 456 - São Paulo/SP", "status": "ativo", "queixa": "Depressão leve e dificuldades no trabalho", "risco": "médio", "prioridade": "alta", "estudante": 2, "supervisor": 1, "sessoes": 8, "dataTriagem": "2026-02-05", "ultimaSessao": "2026-06-01" },
+    { "id": 3, "nome": "Mariana Souza Costa", "cpf": "456.789.123-00", "dataNasc": "1998-11-08", "telefone": "(11) 95678-1234", "email": "mariana.costa@email.com", "endereco": "Rua Augusta, 789 - São Paulo/SP", "status": "triagem", "queixa": "Dificuldades de relacionamento e autoestima", "risco": "baixo", "prioridade": "normal", "estudante": null, "supervisor": 1, "sessoes": 0, "dataTriagem": "2026-06-02", "ultimaSessao": null },
+    { "id": 4, "nome": "Roberto Silva Nunes", "cpf": "321.654.987-00", "dataNasc": "1975-04-30", "telefone": "(11) 92345-6789", "email": "roberto.nunes@email.com", "endereco": "Rua Consolação, 321 - São Paulo/SP", "status": "aguardando", "queixa": "Estresse pós-traumático", "risco": "alto", "prioridade": "urgente", "estudante": null, "supervisor": null, "sessoes": 0, "dataTriagem": "2026-05-30", "ultimaSessao": null },
+    { "id": 5, "nome": "Fernanda Oliveira Reis", "cpf": "654.321.098-00", "dataNasc": "1992-09-14", "telefone": "(11) 96789-2345", "email": "fernanda.reis@email.com", "endereco": "Rua Oscar Freire, 654 - São Paulo/SP", "status": "ativo", "queixa": "Fobia social e isolamento", "risco": "médio", "prioridade": "alta", "estudante": 3, "supervisor": 1, "sessoes": 5, "dataTriagem": "2026-03-20", "ultimaSessao": "2026-06-03" }
+  ],
+  "estudantes": [
+    { "id": 1, "nome": "Aluno João Pereira", "email": "joao.pereira@clinica.edu", "ra": "2021001", "periodo": "6º", "supervisor": 1, "pacientes": [1], "carga": 20, "status": "ativo" },
+    { "id": 2, "nome": "Aluna Beatriz Santos", "email": "beatriz.santos@clinica.edu", "ra": "2021002", "periodo": "8º", "supervisor": 1, "pacientes": [2], "carga": 20, "status": "ativo" },
+    { "id": 3, "nome": "Aluno Rafael Mendes", "email": "rafael.mendes@clinica.edu", "ra": "2022001", "periodo": "4º", "supervisor": 1, "pacientes": [5], "carga": 10, "status": "ativo" }
+  ],
+  "supervisores": [
+    { "id": 1, "nome": "Prof. Dra. Helena Carvalho", "email": "helena.carvalho@clinica.edu", "crp": "06/12345", "especialidade": "Psicologia Clínica", "estudantes": [1, 2, 3], "status": "ativo" }
+  ],
+  "tecnicos": [
+    { "id": 1, "nome": "Técnico Lucas Andrade", "email": "lucas.andrade@clinica.edu", "crm": "TEC-001", "setor": "Triagem", "status": "ativo" }
+  ],
+  "consultas": [
+    { "id": 1, "pacienteId": 1, "estudanteId": 1, "data": "2026-06-10", "hora": "14:00", "duracao": 50, "status": "agendada", "tipo": "sessao", "sala": "A1" },
+    { "id": 2, "pacienteId": 2, "estudanteId": 2, "data": "2026-06-11", "hora": "10:00", "duracao": 50, "status": "agendada", "tipo": "sessao", "sala": "A2" },
+    { "id": 3, "pacienteId": 5, "estudanteId": 3, "data": "2026-06-12", "hora": "15:30", "duracao": 50, "status": "agendada", "tipo": "sessao", "sala": "B1" },
+    { "id": 4, "pacienteId": 1, "estudanteId": 1, "data": "2026-05-28", "hora": "14:00", "duracao": 50, "status": "realizada", "tipo": "sessao", "sala": "A1" },
+    { "id": 5, "pacienteId": 2, "estudanteId": 2, "data": "2026-06-01", "hora": "10:00", "duracao": 50, "status": "realizada", "tipo": "sessao", "sala": "A2" }
+  ],
+  "evolucoes": [
+    { "id": 1, "pacienteId": 1, "estudanteId": 1, "supervisorId": 1, "data": "2026-05-28", "sessao": 12, "conteudo": "Paciente relatou melhora significativa nos episódios de ansiedade. Utilizamos técnicas de respiração diafragmática e reestruturação cognitiva. Paciente demonstra maior consciência dos gatilhos de pânico e está aplicando as estratégias trabalhadas em sessão.", "anexos": [], "status": "aprovada", "feedbackSupervisor": "Boa evolução clínica. Continuar com o plano terapêutico atual." },
+    { "id": 2, "pacienteId": 2, "estudanteId": 2, "supervisorId": 1, "data": "2026-06-01", "sessao": 8, "conteudo": "Sessão focada em estratégias de enfrentamento no ambiente de trabalho. Paciente trouxe relato de conflito com gestor imediato. Trabalhamos assertividade e comunicação não-violenta.", "anexos": ["relatorio_jun.pdf"], "status": "pendente", "feedbackSupervisor": null },
+    { "id": 3, "pacienteId": 5, "estudanteId": 3, "supervisorId": 1, "data": "2026-06-03", "sessao": 5, "conteudo": "Paciente compareceu mais receptiva. Iniciamos exposição gradual através de role-play para situações sociais. Resistência inicial mas boa adesão ao longo da sessão.", "anexos": [], "status": "pendente", "feedbackSupervisor": null }
+  ],
+  "triagens": [
+    { "id": 1, "pacienteId": 3, "tecnicoId": 1, "data": "2026-06-02", "queixa": "Dificuldades de relacionamento e baixa autoestima após término de relacionamento abusivo", "risco": "baixo", "prioridade": "normal", "encaminhado": false, "observacoes": "Paciente orientada sobre o processo. Demonstra motivação para o tratamento." },
+    { "id": 2, "pacienteId": 4, "tecnicoId": 1, "data": "2026-05-30", "queixa": "Episódios de revivência de evento traumático (acidente de trabalho)", "risco": "alto", "prioridade": "urgente", "encaminhado": true, "observacoes": "Requer acompanhamento prioritário. Encaminhado para avaliação do supervisor." }
+  ],
+  "mensagens": [
+    { "id": 1, "de": "estudante1", "para": "paciente1", "texto": "Olá! Como você está se sentindo esta semana?", "data": "2026-06-05T10:30:00", "lida": true },
+    { "id": 2, "de": "paciente1", "para": "estudante1", "texto": "Estou melhor, obrigada! Os exercícios de respiração ajudaram muito.", "data": "2026-06-05T10:45:00", "lida": true },
+    { "id": 3, "de": "estudante1", "para": "paciente1", "texto": "Ótimo! Continue praticando. Nos vemos na próxima semana.", "data": "2026-06-05T11:00:00", "lida": true },
+    { "id": 4, "de": "supervisor1", "para": "estudante1", "texto": "Boa evolução com a Ana Clara. Continue com o plano terapêutico.", "data": "2026-06-04T14:20:00", "lida": false }
+  ],
+  "notificacoes": [
+    { "id": 1, "tipo": "consulta", "titulo": "Consulta Confirmada", "desc": "Sua próxima consulta é em 10/06 às 14:00", "data": "2026-06-05T08:00:00", "lida": false, "cor": "success" },
+    { "id": 2, "tipo": "mensagem", "titulo": "Nova Mensagem", "desc": "Você recebeu uma nova mensagem do seu terapeuta", "data": "2026-06-04T14:30:00", "lida": false, "cor": "info" },
+    { "id": 3, "tipo": "prontuario", "titulo": "Prontuário Atualizado", "desc": "Sua evolução clínica foi registrada e aprovada", "data": "2026-05-28T16:00:00", "lida": true, "cor": "primary" },
+    { "id": 4, "tipo": "triagem", "titulo": "Triagem Concluída", "desc": "Sua triagem inicial foi processada com sucesso", "data": "2026-01-10T09:00:00", "lida": true, "cor": "warning" }
+  ],
+  "anexos": [
+    { "id": 1, "nome": "Relatório Junho 2026.pdf", "tipo": "pdf", "tamanho": "245 KB", "pacienteId": 2, "estudanteId": 2, "data": "2026-06-01", "status": "pendente" },
+    { "id": 2, "nome": "Teste Psicológico - Scan.jpg", "tipo": "imagem", "tamanho": "1.2 MB", "pacienteId": 1, "estudanteId": 1, "data": "2026-05-15", "status": "aprovado" },
+    { "id": 3, "nome": "Nota de Evolução Clínica.docx", "tipo": "documento", "tamanho": "89 KB", "pacienteId": 5, "estudanteId": 3, "data": "2026-05-28", "status": "revisao" }
+  ]
+}

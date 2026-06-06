@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supervisor — Triagens</title>
+  <link rel="stylesheet" href="../../css/global.css" />
+  <script src="../../js/layout.js"></script>
+  <script src="../../js/app.js"></script>
+</head>
+<body>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const contentRoot = document.createElement('div');
+      contentRoot.innerHTML = '<div class="fade-in">Carregando...</div>';
+
+      const data = await loadJSON('../../data/dados.json');
+      const supervisorId = 1; // demo
+
+      const triagens = (data.triagens || []).filter(t => {
+        const pac = (data.pacientes || []).find(p => p.id === t.pacienteId);
+        return pac && pac.supervisor === supervisorId;
+      });
+
+      const pacientesMap = new Map((data.pacientes || []).map(p => [p.id, p]));
+
+      function badgeTriagem(t){
+        if(t.encaminhado) return '<span class="badge badge-info">Encaminhada</span>';
+        return '<span class="badge badge-warning">Aguardando</span>';
+      }
+
+      function badgeRisco(r){
+        const s=(r||'').toLowerCase();
+        if(s==='baixo') return '<span class="badge badge-success">Baixo</span>';
+        if(s==='medio'||s==='médio') return '<span class="badge badge-warning">Médio</span>';
+        if(s==='alto') return '<span class="badge badge-danger">Alto</span>';
+        return '<span class="badge badge-muted">'+(r||'-')+'</span>';
+      }
+
+      const tbody = triagens.map(t => {
+        const pac = pacientesMap.get(t.pacienteId);
+        const tecnico = (data.tecnicos || []).find(te => te.id === t.tecnicoId);
+        const dt = t.data ? (t.data.slice(8,10)+'/'+t.data.slice(5,7)) : '—';
+        return [
+          '<tr data-search="',
+            ((pac?.nome||'') + ' ' + (t.queixa||'') + ' ' + (t.risco||'') + ' ' + (t.prioridade||'')).toLowerCase(),
+          '">',
+            '<td>', dt, '</td>',
+            '<td>',
+              '<div style="display:flex; align-items:center; gap:12px;">',
+                '<div class="avatar avatar-md" style="background:var(--clr-primary-mid);">',
+                  (pac?.nome ? pac.nome.split(' ').map(x=>x[0]).slice(0,2).join('') : '—'),
+                '</div>',
+                '<div>',
+                  '<div style="font-size:13.5px; font-weight:700;">', pac?.nome || '-', '</div>',
+                  '<div style="font-size:12px; color:var(--clr-text-sub); margin-top:2px;">Queixa: ', (t.queixa||'-'), '</div>',
+                '</div>',
+              '</div>',
+            '</td>',
+            '<td>', badgeRisco(t.risco), '</td>',
+            '<td>',
+              '<div style="display:flex; flex-direction:column; gap:6px;">',
+                '<span class="badge badge-muted">', (t.prioridade||'-'), '</span>',
+                '<span class="badge badge-muted">', (tecnico?.setor||'Triagem'), '</span>',
+              '</div>',
+            '</td>',
+            '<td>', badgeTriagem(t), '</td>',
+          '</tr>'
+        ].join('');
+      }).join('');
+
+      const contentHtml = [
+        '<div class="page-header">',
+          '<div class="page-header-left">',
+            '<h1>Triagens</h1>',
+            '<p>Tabela de triagens aguardando avaliação (demo) — filtradas por supervisor.</p>',
+          '</div>',
+          '<div class="page-header-right">',
+            '<div class="search-bar" style="max-width:320px;">',
+              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
+                '<circle cx="11" cy="11" r="8"/>',
+                '<line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+              '</svg>',
+              '<input id="supTriagemSearch" placeholder="Buscar por paciente, queixa, risco ou prioridade" />',
+            '</div>',
+          '</div>',
+        '</div>',
+
+        '<div class="content-grid-eq">',
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Triagens supervisionadas</div>',
+                  '<div class="card-subtitle">Dados simulados (demo).</div>',
+                '</div>',
+                '<span class="badge badge-primary">Supervisor</span>',
+              '</div>',
+              '<div class="table-wrap">',
+                '<table>',
+                  '<thead>',
+                    '<tr>',
+                      '<th>Data</th>',
+                      '<th>Paciente / Queixa</th>',
+                      '<th>Risco</th>',
+                      '<th>Prioridade</th>',
+                      '<th>Status</th>',
+                    '</tr>',
+                  '</thead>',
+                  '<tbody id="supTriagensTbody">',
+                    tbody || '<tr><td colspan="5">'+
+                      '<div class="empty-state" style="padding:30px 0;">'+
+                        '<h3>Nenhuma triagem encontrada</h3><p>Sem dados relacionados ao supervisor (demo).</p>'+
+                      '</div>'+
+                    '</td></tr>',
+                  '</tbody>',
+                '</table>',
+              '</div>',
+            '</div>',
+          '</div>',
+
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Resumo</div>',
+                  '<div class="card-subtitle">Pendências e encaminhamentos</div>',
+                '</div>',
+              '</div>',
+              '<div class="stat-grid" style="grid-template-columns:1fr 1fr;">',
+                '<div class="stat-card">',
+                  '<div class="stat-icon bg-warning-soft">',
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M13 17h-2"/><circle cx="12" cy="12" r="10"/></svg>',
+                  '</div>',
+                  '<div class="stat-value">'+triagens.filter(t=>!t.encaminhado).length+'</div>',
+                  '<div class="stat-label">Aguardando</div>',
+                '</div>',
+                '<div class="stat-card">',
+                  '<div class="stat-icon bg-info-soft">',
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+                  '</div>',
+                  '<div class="stat-value">'+triagens.filter(t=>t.encaminhado).length+'</div>',
+                  '<div class="stat-label">Encaminhadas</div>',
+                '</div>',
+              '</div>',
+              '<div class="section-divider"></div>',
+              '<div class="timeline" style="padding-left:0;">',
+                '<div class="timeline-item">',
+                  '<div class="timeline-date">Como usar</div>',
+                  '<div class="timeline-title">Priorize triagens de maior risco</div>',
+                  '<div class="timeline-body">Use a coluna “Risco” e a “Prioridade” para decidir o encaminhamento.</div>',
+                '</div>',
+                '<div class="timeline-item">',
+                  '<div class="timeline-date">Fluxo</div>',
+                  '<div class="timeline-title">Registre decisão no feedback</div>',
+                  '<div class="timeline-body">Quando necessário, documente sua orientação para os estudantes.</div>',
+                '</div>',
+              '</div>',
+              '<div style="margin-top:18px;">',
+                '<a href="feedback.html" class="btn btn-primary btn-sm">Abrir feedback</a>',
+              '</div>',
+            '</div>',
+
+            '<div style="margin-top:24px;">',
+              '<a href="../../index.html" class="btn btn-ghost">Voltar para página inicial</a>',
+            '</div>',
+          '</div>',
+        '</div>'
+      ].join('');
+
+      if (typeof buildLayout === 'function') {
+        buildLayout({
+          role: 'supervisor',
+          userName: 'Supervisor Demo',
+          pageTitle: 'Supervisor — Triagens',
+          backPath: '../../index.html',
+          navItems: [
+            { icon: 'chart', label: 'Dashboard', href: 'index.html' },
+            { icon: 'users', label: 'Pacientes', href: 'pacientes.html' },
+            { icon: 'activity', label: 'Triagens', href: 'triagens.html', active: true },
+            { icon: 'message', label: 'Feedback', href: 'feedback.html' },
+            { icon: 'file', label: 'Relatórios', href: 'relatorios.html' },
+          ],
+          contentHtml
+        });
+      }
+
+      const input = document.getElementById('supTriagemSearch');
+      const rows = document.querySelectorAll('#supTriagensTbody tr');
+
+      if (input) {
+        input.addEventListener('input', () => {
+          const q = (input.value || '').trim().toLowerCase();
+          rows.forEach(r => {
+            const txt = (r.getAttribute('data-search') || '').toLowerCase();
+            r.style.display = (!q || txt.includes(q)) ? '' : 'none';
+          });
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+

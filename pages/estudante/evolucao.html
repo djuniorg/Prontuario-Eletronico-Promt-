@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estudante — Evolução</title>
+  <link rel="stylesheet" href="../../css/global.css" />
+  <script src="../../js/layout.js"></script>
+  <script src="../../js/app.js"></script>
+</head>
+<body>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const contentRoot = document.createElement('div');
+      contentRoot.innerHTML = [
+        '<div class="page-header">',
+          '<div class="page-header-left">',
+            '<h1>Registro de evolução clínica</h1>',
+            '<p>Preencha a evolução da sessão e, quando necessário, encaminhe para o supervisor.</p>',
+          '</div>',
+          '<div class="page-header-right">',
+            '<span class="badge badge-warning">Sessões pendentes</span>',
+          '</div>',
+        '</div>',
+
+        '<div class="content-grid">',
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Evolução</div>',
+                  '<div class="card-subtitle">Campos clínicos para demonstração (sem backend).</div>',
+                '</div>',
+                '<span class="badge badge-primary">Rascunho</span>',
+              '</div>',
+
+              '<div class="form-row">',
+                '<div class="form-group">',
+                  '<label class="form-label" for="pacienteSel">Paciente</label>',
+                  '<select class="form-select" id="pacienteSel">',
+                    '<option selected>Ana Clara Ferreira</option>',
+                    '<option>Carlos Eduardo Lima</option>',
+                    '<option>Fernanda Oliveira Reis</option>',
+                  '</select>',
+                '</div>',
+                '<div class="form-group">',
+                  '<label class="form-label" for="sessaoSel">Sessão</label>',
+                  '<select class="form-select" id="sessaoSel">',
+                    '<option selected>Sessão 12</option>',
+                    '<option>Sessão 8</option>',
+                    '<option>Sessão 5</option>',
+                  '</select>',
+                '</div>',
+              '</div>',
+
+              '<div class="form-group">',
+                '<label class="form-label" for="observacoes">Observações</label>',
+                '<textarea class="form-textarea" id="observacoes" placeholder="Descreva andamento clínico, estratégias usadas e resposta do paciente."></textarea>',
+                '<div class="form-hint">Exemplo: “Paciente apresentou melhora em episódios de ansiedade; reforçadas técnicas de respiração e reestruturação cognitiva.”</div>',
+              '</div>',
+
+              '<div class="form-group">',
+                '<label class="form-label" for="encaminhamento">Encaminhamento (opcional)</label>',
+                '<textarea class="form-textarea" id="encaminhamento" placeholder="Se necessário, informe encaminhamento ao supervisor (dúvidas clínicas, revisão de plano, pendências de documentos)."></textarea>',
+              '</div>',
+
+              '<div style="display:flex; gap:10px; flex-wrap:wrap;">',
+                '<button type="button" class="btn btn-primary" id="btnEnviar">Enviar para revisão</button>',
+                '<button type="button" class="btn btn-secondary" id="btnSalvar">Salvar rascunho</button>',
+              '</div>',
+
+              '<div class="section-divider"></div>',
+              '<div class="card-subtitle">O envio é apenas demonstrativo. Nenhum dado é persistido.</div>',
+            '</div>',
+          '</div>',
+
+          '<div>',
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Checklist clínico</div>',
+                  '<div class="card-subtitle">Itens típicos antes do registro.</div>',
+                '</div>',
+                '<span class="badge badge-success">Boas práticas</span>',
+              '</div>',
+              '<div class="list-item" style="padding-left:0;">',
+                '<div class="list-item-info">',
+                  '<div class="list-item-title">Objetivos da sessão</div>',
+                  '<div class="list-item-sub">O que foi trabalhado e qual a resposta esperada.</div>',
+                '</div>',
+              '</div>',
+              '<div class="list-item" style="padding-left:0;">',
+                '<div class="list-item-info">',
+                  '<div class="list-item-title">Estratégias utilizadas</div>',
+                  '<div class="list-item-sub">Técnicas, intervenções e tarefas de casa.</div>',
+                '</div>',
+              '</div>',
+              '<div class="list-item" style="padding-left:0;">',
+                '<div class="list-item-info">',
+                  '<div class="list-item-title">Sinais de alerta</div>',
+                  '<div class="list-item-sub">Mudanças relevantes no estado do paciente.</div>',
+                '</div>',
+              '</div>',
+              '<div style="margin-top:16px;">',
+                '<a href="pacientes.html" class="btn btn-ghost">Voltar para pacientes</a>',
+              '</div>',
+            '</div>',
+
+            '<div style="height:16px;"></div>',
+
+            '<div class="card">',
+              '<div class="card-header">',
+                '<div>',
+                  '<div class="card-title">Últimas evoluções</div>',
+                  '<div class="card-subtitle">Histórico recente do estudante.</div>',
+                '</div>',
+              '</div>',
+              '<div class="timeline">',
+                '<div class="timeline-item">',
+                  '<div class="timeline-date">28/05</div>',
+                  '<div class="timeline-title">Ana Clara Ferreira · Sessão 12</div>',
+                  '<div class="timeline-body">Melhora com respiração diafragmática e reestruturação cognitiva.</div>',
+                '</div>',
+                '<div class="timeline-item">',
+                  '<div class="timeline-date">01/06</div>',
+                  '<div class="timeline-title">Carlos Eduardo Lima · Sessão 8</div>',
+                  '<div class="timeline-body">Assertividade e comunicação não-violenta no trabalho.</div>',
+                '</div>',
+              '</div>',
+            '</div>',
+
+            '<div style="margin-top:24px;">',
+              '<a href="../../index.html" class="btn btn-ghost">Voltar para página inicial</a>',
+            '</div>',
+          '</div>',
+        '</div>'
+      ].join('');
+
+      buildLayout({
+        role: 'estudante',
+        userName: 'Aluno João Pereira',
+        pageTitle: 'Evolução clínica',
+        backPath: '../../index.html',
+        navItems: [
+          { icon: 'home', label: 'Dashboard', href: 'index.html' },
+          { icon: 'users', label: 'Pacientes', href: 'pacientes.html' },
+          { icon: 'calendar', label: 'Agenda', href: 'agenda.html' },
+          { icon: 'edit', label: 'Evolução', href: 'evolucao.html', active: true },
+          { icon: 'file', label: 'Documentos', href: 'documentos.html' }
+        ],
+        contentHtml: contentRoot.innerHTML
+      });
+
+      const btnEnviar = document.getElementById('btnEnviar');
+      const btnSalvar = document.getElementById('btnSalvar');
+      const obs = document.getElementById('observacoes');
+      const enc = document.getElementById('encaminhamento');
+
+      if (btnSalvar) {
+        btnSalvar.addEventListener('click', () => {
+          if (typeof showToast === 'function') showToast('Rascunho salvo (demo).', 'success');
+          else alert('Rascunho salvo (demo).');
+        });
+      }
+
+      if (btnEnviar) {
+        btnEnviar.addEventListener('click', () => {
+          const hasText = (obs && obs.value && obs.value.trim().length > 10);
+          if (!hasText) {
+            if (typeof showToast === 'function') showToast('Preencha a seção de observações (mín. 10 caracteres).', 'warning');
+            else alert('Preencha a seção de observações (mín. 10 caracteres).');
+            return;
+          }
+          const encTxt = (enc && enc.value ? enc.value.trim() : '');
+          const msg = encTxt ? 'Evolução enviada com encaminhamento (demo).' : 'Evolução enviada para revisão (demo).';
+          if (typeof showToast === 'function') showToast(msg, 'success');
+          else alert(msg);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+
